@@ -8,10 +8,12 @@ jobs:
     steps:
       - run: |
           set +e
-          curl -k -sS -m 30 -L -D - https://gestionecorse.astralspa.it/ -o home.html | head -20 || true
-          head -c 3000 home.html; echo
-          for js in $(grep -oE '(src|href)="[^"]+\.js[^"]*"' home.html | sed -E 's/.*="([^"]+)"/\1/' | head -8); do
+          C="curl -k -sS -m 30"
+          $C -L https://gestionecorse.astralspa.it/ -o home.html
+          for js in $(grep -oE '(src|href)="[^"]+\.js[^"]*"' home.html | sed -E 's/.*="([^"]+)"/\1/'); do
             case "$js" in http*) u="$js";; /*) u="https://gestionecorse.astralspa.it$js";; *) u="https://gestionecorse.astralspa.it/$js";; esac
-            echo "== $u"; curl -k -sS -m 30 -L "$u" | grep -oE '"/?api/[A-Za-z0-9_/.-]+"|api/[A-Za-z0-9_/.-]{3,60}' | sort -u | head -60
+            $C -L "$u" >> all.js
           done
-          curl -k -sS -m 30 -X POST https://gestionecorse.astralspa.it/api -H 'Content-Type: application/json' -d '{}' | head -c 600; echo
+          grep -oE '.{160}(monitoraggio/(allPercorsi|allFermatePercorso|infofermata|fermataGen)|rapidStart/transiti|api/transiti/).{220}' all.js | head -12
+          echo; echo "== base url"; grep -oE 'https?://[a-zA-Z0-9.:/_-]*(api|8[0-9]{3})[a-zA-Z0-9./_-]*' all.js | sort -u | head
+          echo "== GET allPercorsi"; $C "https://gestionecorse.astralspa.it/api/monitoraggio/allPercorsi/" | head -c 1500; echo
