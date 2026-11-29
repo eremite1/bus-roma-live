@@ -356,6 +356,12 @@ async function render() {
 
 // ---------------- tabella completa (tutte le corse della giornata) ----------------
 export const blocksNow = () => blocks || {};
+export const rimNow = () => rim;
+// [fatte, in orario] per l'uscita ('u', prima corsa) o il rientro ('r', ultima corsa); null se meno di 3 giorni
+export function affidOf(kind, t) {
+  const a = t && affid && affid[kind] && affid[kind][`${t[3]}@${t[1]}>${t[4]}`];
+  return a && a[1] >= 3 ? a : null;
+}
 export { loadDay, todayISO, tripsOf, rimessaRun as _rr };
 export async function openTabella(b, highlightTrip) {
   await loadBlocks();

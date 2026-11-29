@@ -1,0 +1,157 @@
+// PERCORSI EXTRA, oltre a quelli del servizio di calcolo:
+// 1) PASSAGGIO VERSO/DAL DEPOSITO: autobus che rientrano in rimessa (o ne escono) con o senza collegamento in
+//    orario. Si sale al capolinea dove finisce il servizio e si scende in deposito (o viceversa).
+//    Per ognuno: se la vettura sta girando adesso (e il suo ritardo) e quante volte, nei giorni passati,
+//    quel rientro/uscita è stato fatto davvero.
+// 2) MONOPATTINO + MEZZI: monopattino fino a una stazione o fermata di metro/treno/tram, poi il percorso
+//    con i mezzi da lì (es. Cavour -> piazzale Flaminio in monopattino, poi treno).
+import { store, loadLineStops } from './data.js';
+import { loadBlocks, blocksNow, runsOf, rimessaRun, isColl, tabName, vehiclesByBlock, rimNow, affidOf } from './rientri.js';
+import { scooterOption, loadScooters } from './monopattini.js';
+
+let C = null;
+export function initExtra(ctx) { C = ctx; }
+
+const R = 6371000, rad = (d) => (d * Math.PI) / 180;
+const dist = (a, b) => {
+  const x = Math.sin(rad(b[1] - a[1]) / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(rad(b[0] - a[0]) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+const walkMin = (m) => Math.ceil((m * 1.3) / 80);   // strade ~1,3 volte la linea d'aria, 80 m al minuto
+const mins = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const at = (m) => { const d = new Date(); d.setHours(0, 0, 0, 0); return new Date(d.getTime() + m * 60_000); };
+
+let places = null;   // nome fermata -> [lon, lat]
+let hubs = null;     // fermate di metro, treni e tram
+function indexStops() {
+  if (places) return;
+  places = {}; const hubMap = {};
+  for (const [rid, dirs] of Object.entries(store.linestops || {})) {
+    const t = +((store.routes && store.routes[rid] && store.routes[rid].t) ?? 3);
+    for (const d of dirs) for (const s of d.s) {
+      if (!places[s[2]]) places[s[2]] = [s[0], s[1]];
+      if (t !== 3 && !hubMap[s[2]]) hubMap[s[2]] = { name: s[2], p: [s[0], s[1]], t };
+    }
+  }
+  // stazioni dei treni principali (i treni non sono negli orari ATAC, ma il calcolo dei percorsi li conosce)
+  for (const [name, p] of [['Stazione Termini', [12.5016, 41.9009]], ['Stazione Tiburtina', [12.5307, 41.9105]], ['Stazione Ostiense', [12.4844, 41.8722]],
+    ['Stazione Trastevere', [12.4675, 41.8735]], ['Stazione San Pietro', [12.4547, 41.8977]]]) hubMap[name] = { name, p, t: 2 };
+  hubs = Object.values(hubMap);
+}
+
+export async function extraOptions(from, to) {
+  await Promise.all([loadBlocks(), loadLineStops(), loadScooters().catch(() => null)]);
+  indexStops();
+  const out = [];
+  const tasks = [depotRides(from, to, out), scooterPlusTransit(from, to, out)];
+  await Promise.allSettled(tasks);
+  return out.sort((a, b) => a.arr - b.arr);
+}
+
+// come arrivo a piedi o in monopattino in un punto (null se troppo lontano)
+async function reach(from, p) {
+  const m = dist(from, p);
+  const w = walkMin(m);
+  if (w <= 15) return { how: 'a piedi', min: w, txt: `${w} min a piedi` };
+  const sc = await scooterOption(from, p).catch(() => null);
+  if (sc && sc.total < w) return { how: 'monopattino', min: sc.total, txt: `${sc.total} min in monopattino ${sc.op}`, sc };
+  return null;
+}
+
+function liveInfo(b) {
+  const v = vehiclesByBlock().get(b);
+  if (!v) return { v: null, delay: 0, txt: 'vettura non ancora vista' };
+  const d = C.delayOf ? C.delayOf(v) : null;
+  return { v, delay: Math.max(0, d || 0), txt: `vettura ${v.vehicleNo} in giro ora${d != null ? (Math.abs(d) < 1 ? ', in orario' : d > 0 ? `, ritardo ${Math.round(d)} min` : `, anticipo ${Math.round(-d)} min`) : ''}` };
+}
+
+const affTxt = (a) => (a ? ` · fatto ${a[0]} volte su ${a[1]} nei giorni scorsi (${Math.round((a[0] / a[1]) * 100)}%)` : '');
+
+// ---------- 1) passaggi con gli autobus che vanno o vengono dal deposito ----------
+async function depotRides(from, to, out) {
+  const rim = rimNow();
+  if (!rim || !rim.depositi) return;
+  const B = blocksNow(), now = nowMin();
+  const near = (p) => Object.entries(rim.depositi).filter(([, c]) => dist(p, c) <= 900).map(([D]) => D);
+  const toDep = near(to), fromDep = near(from);
+  if (!toDep.length && !fromDep.length) return;
+  const cand = [];
+  for (const [b, T] of Object.entries(B)) {
+    for (const run of runsOf(T)) {
+      const rr = rimessaRun(T, run);
+      // RIENTRO: salgo dove finisce il servizio, scendo in deposito
+      if (toDep.includes(rr.D)) {
+        const end = mins(run.end);
+        const rel = end < now - 240 ? end + 1440 : end;
+        if (rel >= now - 2 && rel <= now + 150) {
+          const p = places[run.endPlace];
+          if (p) cand.push({ kind: 'rientro', b, T, run, rr, D: rr.D, board: run.endPlace, p, dep: rel, arrDepot: rr.inn + (rel - end), last: T[run.idx] });
+        }
+      }
+      // USCITA: salgo in deposito, scendo al capolinea dove comincia il servizio
+      if (fromDep.includes(rr.D)) {
+        const o = rr.out < now - 240 ? rr.out + 1440 : rr.out;
+        if (o >= now && o <= now + 150) {
+          const first = T[run.first];
+          const p = places[first[4]];
+          if (p && dist(p, to) < dist(from, to)) cand.push({ kind: 'uscita', b, T, run, rr, D: rr.D, alight: first[4], p, dep: o, arrCap: mins(first[1]) + (o - rr.out), first });
+        }
+      }
+    }
+  }
+  const res = [];
+  for (const c of cand) {
+    const live = liveInfo(c.b);
+    if (c.kind === 'rientro') {
+      const r = await reach(from, c.p);
+      if (!r || now + r.min > c.dep + live.delay - 1) continue;
+      const fine = walkMin(dist(rim.depositi[c.D], to));
+      res.push({ type: 'deposito', kind: 'rientro', arr: at(c.arrDepot + live.delay + fine), start: now, c, live,
+        title: `🚌 Passaggio in rimessa con la ${tabName(c.b)}`,
+        steps: [`${r.txt} fino a ${c.board}`, `parte da lì verso le ${fmt(c.dep + live.delay)} (fine servizio${c.rr.inF ? ', rientro stimato' : ''}) e arriva in rimessa verso le ${fmt(c.arrDepot + live.delay)}`, ...(fine > 1 ? [`${fine} min a piedi fino a destinazione`] : [])],
+        note: live.txt + affTxt(affidOf('r', c.last)), pts: [from, c.p, rim.depositi[c.D], to], reachSc: r.sc });
+    } else {
+      const toDepot = walkMin(dist(from, rim.depositi[c.D]));
+      if (now + toDepot > c.dep - 1) continue;
+      const r = await reach(c.p, to);
+      if (!r) continue;
+      res.push({ type: 'deposito', kind: 'uscita', arr: at(c.arrCap + r.min), start: now, c, live,
+        title: `🚌 Passaggio in uscita dalla rimessa con la ${tabName(c.b)}`,
+        steps: [`${toDepot} min a piedi fino alla rimessa`, `esce verso le ${fmt(c.dep)}${c.rr.outF ? ' (orario stimato)' : ''} e arriva a ${c.alight} verso le ${fmt(c.arrCap)}`, `${r.txt} fino a destinazione`],
+        note: (live.v ? live.txt : 'non ancora uscita') + affTxt(affidOf('u', c.first)), pts: [from, rim.depositi[c.D], c.p, to] });
+    }
+  }
+  res.sort((a, b) => a.arr - b.arr);
+  out.push(...res.slice(0, 3));
+}
+const fmt = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+
+// ---------- 2) monopattino fino a una stazione, poi mezzi ----------
+async function scooterPlusTransit(from, to, out) {
+  if (!C.api) return;
+  const D = dist(from, to);
+  if (D < 2500) return;
+  const list = hubs
+    .map((h) => ({ ...h, a: dist(from, h.p), b: dist(h.p, to) }))
+    .filter((h) => h.a >= 1000 && h.a <= 7000 && h.b < D * 0.8)
+    .sort((x, y) => (x.a * 0.7 + x.b) - (y.a * 0.7 + y.b));
+  const pick = [];
+  for (const h of list) { if (pick.every((p) => dist(p.p, h.p) > 800)) pick.push(h); if (pick.length >= 3) break; }
+  const res = await Promise.all(pick.map(async (h) => {
+    const sc = await scooterOption(from, h.p).catch(() => null);
+    if (!sc) return null;
+    const t0 = new Date(Date.now() + sc.total * 60_000);
+    try {
+      const r = await C.api.plan(h.p, to, {}, { time: t0 });
+      const it = (r.itineraries || []).filter((x) => new Date(x.startTime) >= t0 - 60_000).sort((a, b) => new Date(a.endTime) - new Date(b.endTime))[0];
+      if (!it) return null;
+      return { type: 'scooter+mezzi', arr: new Date(it.endTime), hub: h, sc, it,
+        title: `🛴 Monopattino fino a ${h.name}, poi mezzi`,
+        steps: [`${sc.walkMin} min a piedi fino al monopattino ${sc.op}`, `${sc.rideMin} min in monopattino (${sc.rideKm.toFixed(1)} km) fino a ${h.name}`,
+          `poi ${it.legs.filter((l) => l.tripId).map((l) => l.displayName || l.routeShortName).join(' › ')} fino a destinazione`],
+        note: `arrivo alla stazione verso le ${t0.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, pts: [from, sc.at, h.p, to] };
+    } catch (e) { return null; }
+  }));
+  out.push(...res.filter(Boolean).sort((a, b) => a.arr - b.arr).slice(0, 2));
+}

@@ -10,6 +10,7 @@ import { initLimitata, openLimitata } from './limitata.js';
 import { initStorico, openStorico } from './storico.js';
 import { initFoto, openFoto } from './foto.js';
 import { initMonopattini, toggleScooters, scooterState, scooterOption } from './monopattini.js';
+import { initExtra, extraOptions } from './extra.js';
 import { initPreferiti, openPreferiti, openTurno, favBtn } from './preferiti.js';
 import { initRientri, ghostInfo, loadBlocks as loadBlocksR, openRientri, onVehicles as rientriUpdate, tabellaText, openTabella, blockOf, tripsOf as tripsOfR, nameKey as nameKeyR, tabName as tabNameR } from './rientri.js';
 import { GpsSource, EstimatedSource, findTransitousTrip, distance, ROME_BOUNDS } from './vehicles.js';
@@ -1247,6 +1248,12 @@ async function plan({ silent = false } = {}) {
     state.itins = (res.itineraries || []).filter((it) => state.planWhen || new Date(it.endTime) > Date.now()).slice(0, 6);
     state.direct = res.direct || [];
     state.scooter = state.planWhen ? null : await scooterOption(state.from.lngLat, state.to.lngLat).catch(() => null);
+    // passaggi con i bus da/per il deposito e monopattino + mezzi (solo per "parti adesso"; ricalcolati non a ogni minuto)
+    if (state.planWhen) state.extra = [];
+    else if (!silent) {
+      if (!silent && state.view.type === 'plan') sheetBody.insertAdjacentHTML('beforeend', '<div class="spinner" id="extraSpin">Cerco anche passaggi dal deposito e monopattino + mezzi…</div>');
+      state.extra = await extraOptions(state.from.lngLat, state.to.lngLat).catch(() => []);
+    }
     if (silent && state.view.type === 'itin') {
       const idx = state.itins.findIndex((it) => firstTransitTrip(it) === keepTrip);
       if (idx >= 0) { showItinerary(idx, { keepView: true }); return; }
@@ -1313,6 +1320,12 @@ function renderPlanList() {
     const bestEnd = state.itins.length ? Math.min(...state.itins.map((it) => new Date(it.endTime).getTime())) : Infinity;
     if (arr.getTime() < bestEnd) cards.unshift(card); else cards.push(card);
   }
+  const bestEnd2 = state.itins.length ? Math.min(...state.itins.map((it) => new Date(it.endTime).getTime())) : Infinity;
+  (state.extra || []).forEach((x, k) => {
+    const card = `<button class="itin itin-extra" data-extra="${k}"><div class="itin-top"><span class="itin-time">${esc(x.title)}</span><span class="itin-dur">→ ${fmtTime(x.arr)}</span></div>
+      <div class="itin-note">${esc(x.steps.join(' · '))}</div><div class="itin-note muted">${esc(x.note)}</div></button>`;
+    if (x.arr.getTime() < bestEnd2) cards.unshift(card); else cards.push(card);
+  });
   const walk = state.direct.find((d) => d.legs && d.legs.length);
   if (walk) {
     cards.push(`<button class="itin" data-direct="1"><div class="itin-top"><span class="itin-time">Tutto a piedi</span><span class="itin-dur">${fmtDur(walk.duration)}</span></div>
@@ -1321,7 +1334,7 @@ function renderPlanList() {
   openSheet(`${title}<div class="itins">${cards.join('')}</div>
     <p class="muted" style="margin-top:12px">I percorsi tengono conto dei ritardi in tempo reale e si aggiornano ogni minuto.</p>`, { type: 'plan' }, { tall: true });
   sheetBody.querySelectorAll('.itin').forEach((b) => {
-    b.onclick = () => (b.dataset.scooter ? showScooter(state.scooter) : b.dataset.direct ? showWalk(walk) : showItinerary(+b.dataset.i));
+    b.onclick = () => (b.dataset.extra != null ? showExtra(state.extra[+b.dataset.extra]) : b.dataset.scooter ? showScooter(state.scooter) : b.dataset.direct ? showWalk(walk) : showItinerary(+b.dataset.i));
   });
   bindWhen();
   const pts = [state.from.lngLat, state.to.lngLat];
@@ -1346,6 +1359,26 @@ function showScooter(sc) {
   map.getSource('plan') && map.getSource('plan').setData(fc);
   fitTo([state.from.lngLat, sc.at, state.to.lngLat]);
   toast(`Monopattino ${sc.op} a ${sc.walkM} m: segui la linea grigia a piedi, poi quella verde (percorso indicativo in linea d'aria)`, 7000);
+}
+
+// dettaglio di un percorso "extra": passi, linee indicative sulla mappa, e per monopattino+mezzi il tratto coi mezzi
+function showExtra(x) {
+  if (!x) return;
+  const fc = { type: 'FeatureCollection', features: [] };
+  for (let i = 1; i < x.pts.length; i++) fc.features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [x.pts[i - 1], x.pts[i]] },
+    properties: { color: x.type === 'deposito' && i === (x.kind === 'rientro' ? 2 : 2) ? '#8E1537' : x.type !== 'deposito' && i <= 2 ? '#10B981' : '#555B66', walk: 0 } });
+  map.getSource('plan') && map.getSource('plan').setData(fc);
+  fitTo(x.pts);
+  openSheet(`<button class="btn ghost" id="backPlan">‹ Altre soluzioni</button>
+    <h2 style="margin-top:12px">${esc(x.title)}</h2><p class="sub">arrivo verso le <b>${fmtTime(x.arr)}</b></p>
+    <ol class="timeline">${x.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
+    <p class="muted">${esc(x.note)}</p>
+    ${x.it ? '<div class="actions"><button class="btn" id="exIt">Vedi il tratto con i mezzi</button></div>' : ''}
+    ${x.c ? '<div class="actions"><button class="btn ghost" id="exTab">Apri la tabella</button></div>' : ''}
+    <p class="muted">Sulla mappa le linee sono indicative (in linea d'aria).${x.type === 'deposito' ? " Il passaggio sui bus fuori servizio vale per il personale: fa fede sempre l'autista e la centrale." : ''}</p>`, { type: 'itin' }, { tall: true });
+  $('backPlan').onclick = renderPlanList;
+  const bi = $('exIt'); if (bi) bi.onclick = () => { state.itins.push(x.it); showItinerary(state.itins.length - 1); };
+  const bt = $('exTab'); if (bt) bt.onclick = () => openTabella(x.c.b);
 }
 
 function bindWhen() {
@@ -1716,6 +1749,7 @@ $('driverChip').onclick = () => {
 };
 
 // ---------------- navigatore ----------------
+initExtra({ api, delayOf: (v) => { const t = state.delays && v.tripId && state.delays.get(v.tripId); if (t && t.delay != null) return t.delay; const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || (v.source === 'gps' && a.byVehicle.get(String(v.id).slice(1)))); return x && x.delay != null ? x.delay : null; } });
 initNav({ map, state, store, loadShapes, loadLineStops, openSheet, closeSheet, toast, colorOf,
   delayOf: (v) => { const t = state.delays && v.tripId && state.delays.get(v.tripId); if (t && t.delay != null) return t.delay;
     const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || (v.source === 'gps' && a.byVehicle.get(String(v.id).slice(1)))); return x && x.delay != null ? x.delay : null; } });
