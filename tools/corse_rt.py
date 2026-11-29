@@ -54,6 +54,14 @@ def carica_tabelle():
             subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=os.path.dirname(HERE))
             raw = subprocess.run(["git", "show", "origin/main:data/" + nome], cwd=os.path.dirname(HERE), capture_output=True, text=True).stdout
             blocks = json.loads(raw)
+            # orari di OGGI dal ramo storico (preparati la notte prima): blocks.json di main a volte è ancora di ieri
+            oggi = os.path.join(ARCH, "orari", datetime.now(ROME).strftime("%Y-%m-%d") + ".json")
+            if os.path.exists(oggi):
+                day = json.load(open(oggi))
+                if day.get("blocks"):
+                    blocks = day["blocks"]
+                    if day.get("rimessa"):
+                        RIM.clear(); RIM.update(day["rimessa"])
         except Exception as e:
             print("tabelle non disponibili", e)
             continue

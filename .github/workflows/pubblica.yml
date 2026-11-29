@@ -67,6 +67,18 @@ jobs:
           print("capolinea con tempi dal GPS:", n)
           PY
 
+      - name: Archivia gli orari dei prossimi giorni nel ramo storico (servono alla raccolta e all'affidabilità)
+        continue-on-error: true
+        run: |
+          git fetch -q origin storico || exit 0
+          git worktree add -q /tmp/st origin/storico
+          mkdir -p /tmp/st/orari
+          for f in data/giorni/20*.json; do cp "$f" /tmp/st/orari/; done
+          cd /tmp/st
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add orari && git commit -qm "Orari dei prossimi giorni" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs origin storico && git push -q origin HEAD:storico && break; sleep 5; done
+
       - name: Affidabilità di uscite e rientri (quante volte sono state fatte davvero)
         continue-on-error: true
         run: |

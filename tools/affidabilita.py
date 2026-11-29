@@ -37,7 +37,7 @@ def main():
     for d in giorni:
         if d < da or d >= oggi:
             continue  # oggi è ancora in corso
-        day = show(f"origin/analisi:data/giorni/{d}.json")
+        day = show(f"origin/storico:orari/{d}.json") or show(f"origin/analisi:data/giorni/{d}.json")
         if not day or not day.get("blocks"):
             continue
         visti = set()

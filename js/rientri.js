@@ -74,9 +74,15 @@ const tildeH = (f) => (f >= 2 ? '<span class="approx">≈</span>' : '');
 const DEPOT_STOPS = new Set();
 export async function loadBlocks() {
   if (blocks) return blocks;
-  try { blocks = await (await fetch('data/blocks.json', { cache: 'no-cache' })).json(); } catch (e) { blocks = {}; }
+  // le tabelle di OGGI: il file del giorno (preparato già la notte prima). blocks.json si aggiorna solo quando
+  // GitHub fa girare l'aggiornamento (a volte a metà mattina): fino ad allora conterrebbe quelle di ieri.
+  let oggi = null;
+  try { oggi = await (await fetch(`data/giorni/${todayISO()}.json`, { cache: 'no-cache' })).json(); } catch (e) { oggi = null; }
+  if (oggi && oggi.blocks && Object.keys(oggi.blocks).length) blocks = oggi.blocks;
+  else { try { blocks = await (await fetch('data/blocks.json', { cache: 'no-cache' })).json(); } catch (e) { blocks = {}; } }
   try { names = await (await fetch('data/tabelle.json', { cache: 'no-cache' })).json(); } catch (e) { names = {}; }
   try { rim = await (await fetch('data/rimessa.json', { cache: 'no-cache' })).json(); } catch (e) { rim = null; }
+  if (oggi && oggi.rimessa) rim = oggi.rimessa;
   try { veri = await (await fetch('data/tempi_veri.json', { cache: 'no-cache' })).json(); } catch (e) { veri = {}; }
   try { affid = await (await fetch('data/affidabilita.json', { cache: 'no-cache' })).json(); } catch (e) { affid = null; }
   try { regole = await (await fetch('data/regole_tabelle.json', { cache: 'no-cache' })).json(); } catch (e) { regole = null; }
