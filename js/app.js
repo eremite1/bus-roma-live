@@ -1247,12 +1247,11 @@ async function plan({ silent = false } = {}) {
     if (!state.view || (state.view.type !== 'plan' && state.view.type !== 'itin')) return;
     state.itins = (res.itineraries || []).filter((it) => state.planWhen || new Date(it.endTime) > Date.now()).slice(0, 6);
     state.direct = res.direct || [];
-    state.scooter = state.planWhen ? null : await scooterOption(state.from.lngLat, state.to.lngLat).catch(() => null);
-    // passaggi con i bus da/per il deposito e monopattino + mezzi (solo per "parti adesso"; ricalcolati non a ogni minuto)
-    if (state.planWhen) state.extra = [];
-    else if (!silent) {
-      if (!silent && state.view.type === 'plan') sheetBody.insertAdjacentHTML('beforeend', '<div class="spinner" id="extraSpin">Cerco anche passaggi dal deposito e monopattino + mezzi…</div>');
-      state.extra = await extraOptions(state.from.lngLat, state.to.lngLat).catch(() => []);
+    state.scooter = state.planWhen && state.planWhen.arriveBy ? null : await scooterOption(state.from.lngLat, state.to.lngLat, { future: !!state.planWhen }).catch(() => null);
+    // passaggi con i bus da/per il deposito e monopattino + mezzi (anche per un orario scelto; non ricalcolati a ogni minuto)
+    if (!silent) {
+      if (state.view.type === 'plan') sheetBody.insertAdjacentHTML('beforeend', '<div class="spinner" id="extraSpin">Cerco anche passaggi dal deposito e monopattino + mezzi…</div>');
+      state.extra = await extraOptions(state.from.lngLat, state.to.lngLat, state.planWhen).catch(() => []);
     }
     if (silent && state.view.type === 'itin') {
       const idx = state.itins.findIndex((it) => firstTransitTrip(it) === keepTrip);
@@ -1314,9 +1313,9 @@ function renderPlanList() {
   });
   const sc = state.scooter;
   if (sc) {
-    const arr = new Date(Date.now() + sc.total * 60_000);
-    const card = `<button class="itin" data-scooter="1"><div class="itin-top"><span class="itin-time">🛴 Monopattino ${esc(sc.op)} → ${fmtTime(arr.toISOString())}</span><span class="itin-dur">${sc.total} min</span></div>
-      <div class="itin-note">${sc.walkMin} min a piedi (${sc.walkM} m) fino al monopattino, poi ${sc.rideMin} min in monopattino (${sc.rideKm.toFixed(1)} km)${sc.range ? ` · autonomia ${sc.range} km` : ''}</div></button>`;
+    const arr = new Date((state.planWhen ? state.planWhen.time.getTime() : Date.now()) + sc.total * 60_000);
+    const card = `<button class="itin" data-scooter="1"><div class="itin-top"><span class="itin-time">🛴 Monopattino${sc.generic ? '' : ' ' + esc(sc.op)} → ${fmtTime(arr.toISOString())}</span><span class="itin-dur">${sc.total} min</span></div>
+      <div class="itin-note">${sc.generic ? 'un monopattino di qualsiasi operatore (Lime, Dott, Bird…: in centro di solito a 2-3 minuti)' : `${sc.walkMin} min a piedi (${sc.walkM} m) fino al monopattino`}, poi ${sc.rideMin} min in monopattino (${sc.rideKm.toFixed(1)} km)${sc.range ? ` · autonomia ${sc.range} km` : ''}</div></button>`;
     const bestEnd = state.itins.length ? Math.min(...state.itins.map((it) => new Date(it.endTime).getTime())) : Infinity;
     if (arr.getTime() < bestEnd) cards.unshift(card); else cards.push(card);
   }

@@ -6,7 +6,7 @@
 // 2) MONOPATTINO + MEZZI: monopattino fino a una stazione o fermata di metro/treno/tram, poi il percorso
 //    con i mezzi da lì (es. Cavour -> piazzale Flaminio in monopattino, poi treno).
 import { store, loadLineStops } from './data.js';
-import { loadBlocks, blocksNow, runsOf, rimessaRun, isColl, tabName, vehiclesByBlock, rimNow, affidOf } from './rientri.js';
+import { loadBlocks, blocksNow, runsOf, rimessaRun, isColl, tabName, vehiclesByBlock, rimNow, affidOf, loadDay, todayISO } from './rientri.js';
 import { scooterOption, loadScooters } from './monopattini.js';
 
 let C = null;
@@ -19,8 +19,11 @@ const dist = (a, b) => {
 };
 const walkMin = (m) => Math.ceil((m * 1.3) / 80);   // strade ~1,3 volte la linea d'aria, 80 m al minuto
 const mins = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
-const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
-const at = (m) => { const d = new Date(); d.setHours(0, 0, 0, 0); return new Date(d.getTime() + m * 60_000); };
+// "adesso" del calcolo: l'ora scelta (o adesso). Per un orario futuro niente dati in diretta: orari e andamento tipico.
+let T0 = new Date(), LIVE = true;
+const nowMin = () => T0.getHours() * 60 + T0.getMinutes();
+const at = (m) => { const d = new Date(T0); d.setHours(0, 0, 0, 0); return new Date(d.getTime() + m * 60_000); };
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 let places = null;   // nome fermata -> [lon, lat]
 let hubs = null;     // fermate di metro, treni e tram
@@ -40,26 +43,33 @@ function indexStops() {
   hubs = Object.values(hubMap);
 }
 
-export async function extraOptions(from, to) {
+// when = { time, arriveBy } oppure null (= adesso)
+export async function extraOptions(from, to, when = null) {
   await Promise.all([loadBlocks(), loadLineStops(), loadScooters().catch(() => null)]);
   indexStops();
+  const target = when ? new Date(when.time) : new Date();
+  // "arriva entro": cerco partendo fino a 2 ore e mezza prima e tengo quelli che arrivano in tempo
+  T0 = when && when.arriveBy ? new Date(target.getTime() - 150 * 60_000) : target;
+  LIVE = Math.abs(T0 - Date.now()) < 20 * 60_000;
+  DAY = isoOf(T0) === todayISO() ? { blocks: blocksNow(), rimessa: rimNow() } : await loadDay(isoOf(T0));
   const out = [];
-  const tasks = [depotRides(from, to, out), scooterPlusTransit(from, to, out)];
-  await Promise.allSettled(tasks);
-  return out.sort((a, b) => a.arr - b.arr);
+  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out)]);
+  return out.filter((x) => !(when && when.arriveBy) || x.arr <= target).sort((a, b) => a.arr - b.arr);
 }
+let DAY = null;
 
 // come arrivo a piedi o in monopattino in un punto (null se troppo lontano)
 async function reach(from, p) {
   const m = dist(from, p);
   const w = walkMin(m);
-  if (w <= 15) return { how: 'a piedi', min: w, txt: `${w} min a piedi` };
-  const sc = await scooterOption(from, p).catch(() => null);
-  if (sc && sc.total < w) return { how: 'monopattino', min: sc.total, txt: `${sc.total} min in monopattino ${sc.op}`, sc };
+  const sc = await scooterOption(from, p, { future: !LIVE }).catch(() => null);
+  if (sc && sc.total < w - 2) return { how: 'monopattino', min: sc.total, txt: `${sc.total} min in monopattino (${sc.op})`, sc };
+  if (w <= 20) return { how: 'a piedi', min: w, txt: `${w} min a piedi` };
   return null;
 }
 
 function liveInfo(b) {
+  if (!LIVE) return { v: null, delay: 0, txt: 'orario programmato (per quell\'ora non ci sono dati in diretta)' };
   const v = vehiclesByBlock().get(b);
   if (!v) return { v: null, delay: 0, txt: 'vettura non ancora vista' };
   const d = C.delayOf ? C.delayOf(v) : null;
@@ -70,16 +80,22 @@ const affTxt = (a) => (a ? ` · fatto ${a[0]} volte su ${a[1]} nei giorni scorsi
 
 // ---------- 1) passaggi con gli autobus che vanno o vengono dal deposito ----------
 async function depotRides(from, to, out) {
-  const rim = rimNow();
-  if (!rim || !rim.depositi) return;
-  const B = blocksNow(), now = nowMin();
+  const rim0 = DAY.rimessa || rimNow();
+  if (!rim0 || !rim0.depositi) return;
+  // posizione vera della rimessa: la fermata "Rimessa Atac …" più vicina (se c'è), non il capolinea dei collegamenti
+  const rim = { ...rim0, depositi: { ...rim0.depositi } };
+  for (const [D, c] of Object.entries(rim.depositi)) {
+    const r = Object.entries(places).filter(([n, p]) => /^Rimessa/i.test(n) && dist(p, c) < 1500).sort((a, b) => dist(a[1], c) - dist(b[1], c))[0];
+    if (r) rim.depositi[D] = r[1];
+  }
+  const B = DAY.blocks || {}, now = nowMin();
   const near = (p) => Object.entries(rim.depositi).filter(([, c]) => dist(p, c) <= 900).map(([D]) => D);
   const toDep = near(to), fromDep = near(from);
   if (!toDep.length && !fromDep.length) return;
   const cand = [];
   for (const [b, T] of Object.entries(B)) {
     for (const run of runsOf(T)) {
-      const rr = rimessaRun(T, run);
+      const rr = rimessaRun(T, run, rim);
       // RIENTRO: salgo dove finisce il servizio, scendo in deposito
       if (toDep.includes(rr.D)) {
         const end = mins(run.end);
@@ -139,16 +155,16 @@ async function scooterPlusTransit(from, to, out) {
   const pick = [];
   for (const h of list) { if (pick.every((p) => dist(p.p, h.p) > 800)) pick.push(h); if (pick.length >= 3) break; }
   const res = await Promise.all(pick.map(async (h) => {
-    const sc = await scooterOption(from, h.p).catch(() => null);
+    const sc = await scooterOption(from, h.p, { future: !LIVE }).catch(() => null);
     if (!sc) return null;
-    const t0 = new Date(Date.now() + sc.total * 60_000);
+    const t0 = new Date(T0.getTime() + sc.total * 60_000);
     try {
       const r = await C.api.plan(h.p, to, {}, { time: t0 });
       const it = (r.itineraries || []).filter((x) => new Date(x.startTime) >= t0 - 60_000).sort((a, b) => new Date(a.endTime) - new Date(b.endTime))[0];
       if (!it) return null;
       return { type: 'scooter+mezzi', arr: new Date(it.endTime), hub: h, sc, it,
         title: `🛴 Monopattino fino a ${h.name}, poi mezzi`,
-        steps: [`${sc.walkMin} min a piedi fino al monopattino ${sc.op}`, `${sc.rideMin} min in monopattino (${sc.rideKm.toFixed(1)} km) fino a ${h.name}`,
+        steps: [sc.generic ? `prendi un monopattino (Lime, Dott, Bird…: in centro di solito ce n'è uno a 2-3 minuti)` : `${sc.walkMin} min a piedi fino al monopattino ${sc.op}`, `${sc.rideMin} min in monopattino (${sc.rideKm.toFixed(1)} km) fino a ${h.name}`,
           `poi ${it.legs.filter((l) => l.tripId).map((l) => l.displayName || l.routeShortName).join(' › ')} fino a destinazione`],
         note: `arrivo alla stazione verso le ${t0.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, pts: [from, sc.at, h.p, to] };
     } catch (e) { return null; }

@@ -67,17 +67,30 @@ function dist(a, b) {
 
 // Opzione "solo monopattino": cammino fino al monopattino libero più vicino (entro 500 m), poi in
 // monopattino fino a destinazione. Strade ~1,35 volte la linea d'aria, 15 km/h, 2 minuti per sbloccare/parcheggiare.
-export async function scooterOption(from, to) {
+// Monopattino "qualsiasi operatore" (Lime, Dott, Bird…): in centro se ne trova quasi sempre uno a 2-3 minuti a piedi.
+// Lime e Dott non pubblicano le posizioni, quindi lo stimo così entro ~7 km da piazza Venezia.
+const CENTRO = [12.4823, 41.8962];
+function generico(from, to) {
+  if (dist(from, CENTRO) > 7000) return null;
+  const ride = dist(from, to) * 1.35;
+  if (ride > 10000 || ride < 400) return null;
+  const walkMin = 3, rideMin = Math.ceil(ride / 250) + 2;
+  return { op: 'qualsiasi operatore', generic: true, at: from, walkMin, walkM: 200, rideMin, rideKm: ride / 1000, total: walkMin + rideMin, range: null };
+}
+
+// opts.future = true: per un orario futuro le posizioni di adesso non servono, uso la stima generica
+export async function scooterOption(from, to, opts = {}) {
+  if (opts.future) return generico(from, to);
   const d = await loadScooters();
-  if (!d || !d.v.length) return null;
+  if (!d || !d.v.length) return generico(from, to);
   let best = null, bd = 1e9;
   for (const x of d.v) {
     const dd = dist(from, [x[0], x[1]]);
     if (dd < bd) { bd = dd; best = x; }
   }
-  if (!best || bd > 500) return null;
+  if (!best || bd > 500) return generico(from, to);
   const ride = dist([best[0], best[1]], to) * 1.35;
-  if (ride > 10000 || (best[3] != null && best[3] * 1000 < ride * 1.1)) return null; // troppo lontano o batteria scarsa
+  if (ride > 10000 || (best[3] != null && best[3] * 1000 < ride * 1.1)) return generico(from, to); // troppo lontano o batteria scarsa
   const walkMin = Math.ceil((bd * 1.3) / 80), rideMin = Math.ceil(ride / 250) + 2;
   return { op: d.op[best[2]] || 'sharing', at: [best[0], best[1]], walkMin, walkM: Math.round(bd * 1.3), rideMin, rideKm: ride / 1000, total: walkMin + rideMin, range: best[3] };
 }
