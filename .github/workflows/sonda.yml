@@ -30,7 +30,7 @@ jobs:
           for tid,l in st.items():
             l.sort(key=lambda r:int(r['stop_sequence']))
             n=[stops[r['stop_id']] for r in l]
-            fi=[i for i,x in enumerate(n) if 'laminio' in x]; gi=[i for i,x in enumerate(n) if 'rottarossa' in x.lower()]
+            fi=[i for i,x in enumerate(n) if x=='Flaminio']; gi=[i for i,x in enumerate(n) if x=='Grotta Rossa']
             if fi and gi and fi[0]<gi[0]:
               a=l[fi[0]]['departure_time']; b=l[gi[0]]['arrival_time']
               if '11:30'<=a<='13:30': print('Flaminio',a,'-> Grottarossa',b, '| capolinea', n[-1])
