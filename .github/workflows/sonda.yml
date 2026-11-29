@@ -7,11 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          set -x
-          curl -sS -m 30 -L -D - https://gestionecorse.astralspa.it/ -o home.html | head -20 || true
+          set +e
+          curl -k -sS -m 30 -L -D - https://gestionecorse.astralspa.it/ -o home.html | head -20 || true
           head -c 3000 home.html; echo
           for js in $(grep -oE '(src|href)="[^"]+\.js[^"]*"' home.html | sed -E 's/.*="([^"]+)"/\1/' | head -8); do
             case "$js" in http*) u="$js";; /*) u="https://gestionecorse.astralspa.it$js";; *) u="https://gestionecorse.astralspa.it/$js";; esac
-            echo "== $u"; curl -sS -m 30 -L "$u" | grep -oE '"/?api/[A-Za-z0-9_/.-]+"|api/[A-Za-z0-9_/.-]{3,60}' | sort -u | head -60
+            echo "== $u"; curl -k -sS -m 30 -L "$u" | grep -oE '"/?api/[A-Za-z0-9_/.-]+"|api/[A-Za-z0-9_/.-]{3,60}' | sort -u | head -60
           done
-          curl -sS -m 30 -X POST https://gestionecorse.astralspa.it/api -H 'Content-Type: application/json' -d '{}' | head -c 600; echo
+          curl -k -sS -m 30 -X POST https://gestionecorse.astralspa.it/api -H 'Content-Type: application/json' -d '{}' | head -c 600; echo
