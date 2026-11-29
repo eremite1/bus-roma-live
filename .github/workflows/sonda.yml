@@ -11,7 +11,7 @@ jobs:
           python3 - <<'PY'
           import csv, datetime as dt
           R=lambda f: list(csv.DictReader(open('g/'+f, encoding='utf-8-sig')))
-          oggi=dt.date(2026,11,29); ds=oggi.strftime('%Y%m%d'); wd=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'][oggi.weekday()]
+          oggi=dt.date(2026,12,6); ds=oggi.strftime('%Y%m%d'); wd=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'][oggi.weekday()]
           act=set()
           try:
             for c in R('calendar.txt'):
@@ -23,6 +23,7 @@ jobs:
           except FileNotFoundError: pass
           stops={s['stop_id']:s['stop_name'] for s in R('stops.txt')}
           print([n for n in stops.values() if 'laminio' in n or 'rotta' in n or 'Rotta' in n])
+          print('inizio validita', min(c['start_date'] for c in R('calendar.txt')), 'fine', max(c['end_date'] for c in R('calendar.txt')))
           print('servizi attivi',len(act), R('calendar.txt')[:2], [c for c in R('calendar_dates.txt') if c['date']==ds][:3])
           trips={t['trip_id']:t for t in R('trips.txt') if t['service_id'] in act}
           print('corse oggi',len(trips))
@@ -39,5 +40,5 @@ jobs:
             fi=[i for i,x in enumerate(n) if x=='Flaminio']; gi=[i for i,x in enumerate(n) if x=='Grotta Rossa']
             if fi and gi and fi[0]<gi[0]:
               a=l[fi[0]]['departure_time']; b=l[gi[0]]['arrival_time']
-              if '11:30'<=a<='13:30': print('Flaminio',a,'-> Grottarossa',b, '| capolinea', n[-1])
+              if '11:45'<=a<='13:15': print('Flaminio',a,'-> Grottarossa',b, '| capolinea', n[-1])
           PY
