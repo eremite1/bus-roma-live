@@ -14,6 +14,6 @@ jobs:
             case "$js" in http*) u="$js";; /*) u="https://gestionecorse.astralspa.it$js";; *) u="https://gestionecorse.astralspa.it/$js";; esac
             $C -L "$u" >> all.js
           done
-          grep -oE '.{160}(monitoraggio/(allPercorsi|allFermatePercorso|infofermata|fermataGen)|rapidStart/transiti|api/transiti/).{220}' all.js | head -12
-          echo; echo "== base url"; grep -oE 'https?://[a-zA-Z0-9.:/_-]*(api|8[0-9]{3})[a-zA-Z0-9./_-]*' all.js | sort -u | head
-          echo "== GET allPercorsi"; $C "https://gestionecorse.astralspa.it/api/monitoraggio/allPercorsi/" | head -c 1500; echo
+          grep -oE '.{10}Ue=\{.{200}|Ue=new .{200}' all.js | head -3
+          grep -oE '.{250}getAllPercorsi.{250}' all.js | head -2
+          for path in monitoraggio/allPercorsi/ monitoraggio/allPercorsi/1 percorsi/; do echo "== POST $path"; $C -X POST -H 'Content-Type: application/json' -d '{}' "https://gestionecorse.astralspa.it/api/$path" | head -c 800; echo; done
