@@ -23,10 +23,16 @@ jobs:
           except FileNotFoundError: pass
           stops={s['stop_id']:s['stop_name'] for s in R('stops.txt')}
           print([n for n in stops.values() if 'laminio' in n or 'rotta' in n or 'Rotta' in n])
+          print('servizi attivi',len(act), R('calendar.txt')[:2], [c for c in R('calendar_dates.txt') if c['date']==ds][:3])
           trips={t['trip_id']:t for t in R('trips.txt') if t['service_id'] in act}
+          print('corse oggi',len(trips))
           st={}
           for r in R('stop_times.txt'):
             if r['trip_id'] in trips: st.setdefault(r['trip_id'],[]).append(r)
+          k=0
+          for tid,l in st.items():
+            nn=[stops[r['stop_id']] for r in l]
+            if 'Grotta Rossa' in nn and k<2: k+=1; print('esempio', [(stops[r['stop_id']],r['departure_time']) for r in sorted(l,key=lambda r:int(r['stop_sequence']))][:6])
           for tid,l in st.items():
             l.sort(key=lambda r:int(r['stop_sequence']))
             n=[stops[r['stop_id']] for r in l]
