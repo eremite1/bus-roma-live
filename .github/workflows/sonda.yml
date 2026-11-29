@@ -1,0 +1,37 @@
+name: Sonda orari treno (temporanea)
+on:
+  push:
+    paths: ['.github/workflows/sonda.yml']
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -m 60 -o f.zip http://travel.mob.cotralspa.it:7777/GTFS/GTFS_FERRO.zip && unzip -q -o f.zip -d g && ls g
+          python3 - <<'PY'
+          import csv, datetime as dt
+          R=lambda f: list(csv.DictReader(open('g/'+f, encoding='utf-8-sig')))
+          oggi=dt.date(2026,11,29); ds=oggi.strftime('%Y%m%d'); wd=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'][oggi.weekday()]
+          act=set()
+          try:
+            for c in R('calendar.txt'):
+              if c['start_date']<=ds<=c['end_date'] and c[wd]=='1': act.add(c['service_id'])
+          except FileNotFoundError: pass
+          try:
+            for c in R('calendar_dates.txt'):
+              if c['date']==ds: (act.add if c['exception_type']=='1' else act.discard)(c['service_id'])
+          except FileNotFoundError: pass
+          stops={s['stop_id']:s['stop_name'] for s in R('stops.txt')}
+          print([n for n in stops.values() if 'laminio' in n or 'rotta' in n or 'Rotta' in n])
+          trips={t['trip_id']:t for t in R('trips.txt') if t['service_id'] in act}
+          st={}
+          for r in R('stop_times.txt'):
+            if r['trip_id'] in trips: st.setdefault(r['trip_id'],[]).append(r)
+          for tid,l in st.items():
+            l.sort(key=lambda r:int(r['stop_sequence']))
+            n=[stops[r['stop_id']] for r in l]
+            fi=[i for i,x in enumerate(n) if 'laminio' in x]; gi=[i for i,x in enumerate(n) if 'rottarossa' in x.lower()]
+            if fi and gi and fi[0]<gi[0]:
+              a=l[fi[0]]['departure_time']; b=l[gi[0]]['arrival_time']
+              if '11:30'<=a<='13:30': print('Flaminio',a,'-> Grottarossa',b, '| capolinea', n[-1])
+          PY
