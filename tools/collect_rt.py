@@ -139,7 +139,7 @@ def traccia_spenti(out_dir, vp, line_of, now):
         trip = v.trip.trip_id or (old[5] if old else "")
         ultimi[vid] = [v.vehicle.label or vid, round(v.position.latitude, 5), round(v.position.longitude, 5),
                        round(v.position.bearing or 0), ts, trip, line_of(trip, v.trip.route_id) or (old[6] if old else "")]
-    ultimi = {k: x for k, x in ultimi.items() if nowts - x[4] < 8 * 3600}
+    ultimi = {k: x for k, x in ultimi.items() if nowts - x[4] < 48 * 3600}  # 48 ore: serve anche per l'ultimo segnale delle vetture spente
     json.dump(ultimi, open(path, "w"), separators=(",", ":"))
     feedts = int(vp.header.timestamp or nowts)
     spenti = {k: x for k, x in ultimi.items() if feedts - x[4] > 600}

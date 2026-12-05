@@ -527,3 +527,7 @@ body.navigating .top, body.navigating .fabs, body.navigating .sheet, body.naviga
 .tb-vtxt { display: block; color: #A35A00; font-weight: 700; font-size: 11px; }
 .var-note { color: #A35A00; }
 .nav-mine { font-size: 14px; margin-top: 6px; }
+.lastsig { margin: 8px 0; }
+.lastsig > div { background: var(--surface-2, #F2F4F7); color: inherit; }
+.lastsig small { display: block; font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+.lastsig b + small { text-transform: none; letter-spacing: 0; font-weight: 600; }

@@ -9,6 +9,7 @@ import { buildRoute } from './nav.js';
 import { trafficAhead, MEDIUM } from './traffic.js';
 import { speak, isMuted, setMuted } from './voice.js';
 import { blocksNow, blockOf, runsOf, rimessaRun, isColl, tabName } from './rientri.js';
+import { tripInfo } from './data.js';
 
 let C = null;
 export function initDriver(ctx) { C = ctx; }
@@ -147,9 +148,22 @@ export async function update() {
   const me = findMe();
   if (!me) {
     D.id = null;
-    if (el() && C.state.view?.type === 'driver') el().innerHTML = `<h2>Vettura ${esc(D.no)}</h2>
-      <p class="sub">Non la trovo ancora nei dati GPS di ATAC. Se hai appena acceso il mezzo può volerci un paio di minuti; controlla anche il numero.</p>
-      <div class="actions"><button class="btn ghost" id="drvStop">Esci</button></div>`;
+    if (el() && C.state.view?.type === 'driver') {
+      const last = await ultimoSegnale(D.no);
+      if (!D || !el()) return;
+      el().innerHTML = `<h2>Vettura ${esc(D.no)}</h2>
+      <p class="sub">Ora non trasmette. ${last ? 'Ecco cosa ha mandato l\'ultima volta prima di spegnersi:' : 'Nelle ultime 48 ore non ho nessun suo segnale: controlla il numero.'}</p>
+      ${last ? `<div class="cz-grid lastsig">
+        <div><small>Linea</small><b>${esc(last.line || '?')}</b><small>${esc(last.head || '')}</small></div>
+        <div><small>Tabella</small><b>${esc(last.tab || '—')}</b><small>${last.trip ? '' : 'senza corsa'}</small></div>
+        <div><small>Spenta da</small><b>${esc(last.ago)}</b><small>ultimo segnale ${esc(last.at)}</small></div>
+      </div>
+      <p>📍 <b>Ultima posizione:</b> ${esc(last.place)}</p>` : ''}
+      <p class="muted">Se hai appena acceso il mezzo può volerci un paio di minuti.</p>
+      <div class="actions">${last ? '<button class="btn" id="drvLast">Mostra sulla mappa</button>' : ''}<button class="btn ghost" id="drvStop">Esci</button></div>`;
+      const m = document.getElementById('drvLast');
+      if (m && last) m.onclick = () => { D.follow = false; C.showPoint([last.lng, last.lat], 16.5); C.closeSheet(); };
+    }
     const b = document.getElementById('drvStop');
     if (b) b.onclick = () => { stopDriver(); forget(); C.closeSheet(); };
     return;
@@ -297,6 +311,39 @@ function navCorsa(me, myAt) {
   if (!tid) { C.openNavPicker(me.line); return; }
   const linea = trips ? (trips.find((t) => t[0] === tid) || [])[3] || me.line : me.line;
   C.startNavTrip(tid, linea, me.vehicleNo);
+}
+
+// ultimo segnale di una vettura spenta: dall'archivio (aggiornato ogni ~10 minuti, ultime 48 ore)
+let spentiCache = { at: 0, data: null };
+async function ultimoSegnale(no) {
+  if (Date.now() - spentiCache.at > 120_000) {
+    try {
+      const r = await fetch('https://raw.githubusercontent.com/eremite1/bus-roma-live/storico/spenti.json?t=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
+      if (r.ok) spentiCache = { at: Date.now(), data: (await r.json()).spenti || {} };
+    } catch (e) { /* archivio non raggiungibile */ }
+  }
+  const g = Object.values(spentiCache.data || {}).find((x) => String(x[0]) === String(no));
+  if (!g) return null;
+  const [, lat, lng, , ts, trip, linea] = g;
+  const ti = trip ? tripInfo(trip) : null;
+  const route = ti && C.store.routes ? C.store.routes[ti.routeId] : null;
+  const b = trip ? blockOf(trip) : null;
+  // fermata più vicina all'ultima posizione
+  let place = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  try {
+    await C.loadLineStops();
+    let best = null, bd = 400;
+    for (const dirs of Object.values(C.store.linestops || {})) for (const d of dirs) for (const s of d.s) {
+      const dd = distance([lng, lat], [s[0], s[1]]);
+      if (dd < bd) { bd = dd; best = s[2]; }
+    }
+    if (best) place = `vicino alla fermata ${best} (${Math.round(bd)} m)`;
+  } catch (e) { /* fermate non disponibili */ }
+  const min = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+  const ago = min < 60 ? `${min} min` : min < 1440 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${Math.floor(min / 1440)} g ${Math.floor((min % 1440) / 60)} h`;
+  const d = new Date(ts * 1000);
+  const at = `${d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' }) + ' '}${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  return { line: route ? route.n : linea, head: ti ? ti.headsign : '', trip, tab: b ? tabName(b) : '', lat, lng, place, ago, at };
 }
 
 const p2 = (n) => String(n).padStart(2, '0');
