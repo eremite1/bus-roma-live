@@ -145,7 +145,9 @@ function delayChip(d) {
 export async function update() {
   if (!D) return;
   const el = () => document.getElementById('drvView');
-  const me = findMe();
+  let me = findMe();
+  // vettura che trasmette senza turno: niente cruscotto, mostro l'ultima linea e tabella che stava facendo
+  if (me && !me.tripId && (!me.line || me.line === '?')) me = null;
   if (!me) {
     D.id = null;
     if (el() && C.state.view?.type === 'driver') {
