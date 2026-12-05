@@ -152,13 +152,13 @@ export async function update() {
       const last = await ultimoSegnale(D.no);
       if (!D || !el()) return;
       el().innerHTML = `<h2>Vettura ${esc(D.no)}</h2>
-      <p class="sub">Ora non trasmette. ${last ? 'Ecco cosa ha mandato l\'ultima volta prima di spegnersi:' : 'Nelle ultime 48 ore non ho nessun suo segnale: controlla il numero.'}</p>
+      <p class="sub">${!last ? 'Non trovo nessun suo segnale nelle ultime ore: controlla il numero.' : last.acceso ? 'Trasmette la posizione ma senza turno. Ultima linea e tabella che stava facendo:' : 'Ora non trasmette. Ultima linea e tabella che stava facendo:'}</p>
       ${last ? `<div class="cz-grid lastsig">
         <div><small>Linea</small><b>${esc(last.line || '?')}</b><small>${esc(last.head || '')}</small></div>
         <div><small>Tabella</small><b>${esc(last.tab || '—')}</b><small>${last.trip ? '' : 'senza corsa'}</small></div>
-        <div><small>Spenta da</small><b>${esc(last.ago)}</b><small>ultimo segnale ${esc(last.at)}</small></div>
+        <div><small>${last.acceso ? 'Ultimo segnale' : 'Spenta da'}</small><b>${esc(last.acceso ? last.at : last.ago)}</b><small>${last.acceso ? 'senza turno' : 'ultimo segnale ' + esc(last.at)}</small></div>
       </div>
-      <p>📍 <b>Ultima posizione:</b> ${esc(last.place)}</p>` : ''}
+      <p>📍 <b>${'Posizione'}:</b> ${esc(last.place)}</p>` : ''}
       <p class="muted">Se hai appena acceso il mezzo può volerci un paio di minuti.</p>
       <div class="actions">${last ? '<button class="btn" id="drvLast">Mostra sulla mappa</button>' : ''}<button class="btn ghost" id="drvStop">Esci</button></div>`;
       const m = document.getElementById('drvLast');
@@ -313,16 +313,18 @@ function navCorsa(me, myAt) {
   C.startNavTrip(tid, linea, me.vehicleNo);
 }
 
-// ultimo segnale di una vettura spenta: dall'archivio (aggiornato ogni ~10 minuti, ultime 48 ore)
+// ultima linea e tabella fatte dalla vettura: dall'archivio degli ultimi segnali di tutte le vetture
+// (aggiornato ogni ~10 minuti; tiene l'ultima corsa anche quando la vettura poi trasmette senza corsa o si spegne)
 let spentiCache = { at: 0, data: null };
 async function ultimoSegnale(no) {
   if (Date.now() - spentiCache.at > 120_000) {
     try {
-      const r = await fetch('https://raw.githubusercontent.com/eremite1/bus-roma-live/storico/spenti.json?t=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
-      if (r.ok) spentiCache = { at: Date.now(), data: (await r.json()).spenti || {} };
+      const r = await fetch('https://raw.githubusercontent.com/eremite1/bus-roma-live/storico/ultimi.json?t=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
+      if (r.ok) spentiCache = { at: Date.now(), data: await r.json() };
     } catch (e) { /* archivio non raggiungibile */ }
   }
-  const g = Object.values(spentiCache.data || {}).find((x) => String(x[0]) === String(no));
+  const want = String(no).replace(/^0+/, '');
+  const g = Object.values(spentiCache.data || {}).find((x) => String(x[0]).replace(/^0+/, '') === want);
   if (!g) return null;
   const [, lat, lng, , ts, trip, linea] = g;
   const ti = trip ? tripInfo(trip) : null;
@@ -343,7 +345,7 @@ async function ultimoSegnale(no) {
   const ago = min < 60 ? `${min} min` : min < 1440 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${Math.floor(min / 1440)} g ${Math.floor((min % 1440) / 60)} h`;
   const d = new Date(ts * 1000);
   const at = `${d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' }) + ' '}${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  return { line: route ? route.n : linea, head: ti ? ti.headsign : '', trip, tab: b ? tabName(b) : '', lat, lng, place, ago, at };
+  return { line: route ? route.n : linea, head: ti ? ti.headsign : '', trip, tab: b ? tabName(b) : '', lat, lng, place, ago, at, acceso: min < 12 };
 }
 
 const p2 = (n) => String(n).padStart(2, '0');
