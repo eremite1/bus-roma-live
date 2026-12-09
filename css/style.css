@@ -531,3 +531,4 @@ body.navigating .top, body.navigating .fabs, body.navigating .sheet, body.naviga
 .lastsig > div { background: var(--surface-2, #F2F4F7); color: inherit; }
 .lastsig small { display: block; font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
 .lastsig b + small { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.rn-arr { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3, #6B7280); white-space: nowrap; }

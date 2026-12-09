@@ -251,7 +251,8 @@ async function render() {
         line: lines.length > 1 ? lines.join(' › ') : run.line });
     }
   }
-  rows.sort((a, b) => a.t - b.t);
+  // uscite in ordine di uscita, rientri in ordine di partenza dal capolinea
+  rows.sort((a, b) => (out ? a.t - b.t : mins(a.run.end) - mins(b.run.end)));
   const pending = rows.filter((r) => r.state !== 'done');
   const row = (r) => {
     const R = r.run;
@@ -263,11 +264,16 @@ async function render() {
     const collTxt = (out ? `in linea alle <b>${esc(h24(R.start))}</b>` : `fine servizio <b>${esc(h24(R.end))}</b>`)
       + (coll ? ` · ${esc(coll[3])}` : f === 3 ? ' · tempo dal deposito sconosciuto' : gap ? ` · ${f >= 2 ? 'circa ' : ''}${gap} min ${out ? 'dal' : 'al'} deposito${f >= 2 ? ' (stima)' : ''}` : '');
     const mg = out && r.expected == null && f !== 3 ? margine(f) : 0;
-    const timeH = r.expected != null ? `<span class="rn-exp">${hm(r.expected + (r.t - mins(R.end)))}</span><s>${esc(time)}</s>`
+    // RIENTRI: in grande l'ora in cui PARTE dal capolinea per la rimessa; l'arrivo in rimessa in piccolo
+    const partenza = mins(R.end), ritardo = r.expected != null ? r.expected - r.t : 0;
+    const timeH = !out
+      ? (r.expected != null ? `<span class="rn-exp">${hmS(partenza + ritardo)}</span><s>${esc(hmS(partenza))}</s>` : esc(hmS(partenza)))
+        + `<small class="rn-arr">rimessa ${tildeH(f)}${hmS(r.t + ritardo)}</small>`
+      : r.expected != null ? `<span class="rn-exp">${hm(r.expected + (r.t - mins(R.end)))}</span><s>${esc(time)}</s>`
       : mg ? `<span class="rn-range">${hmS(r.t - mg)}<small>${hmS(r.t + mg)}</small></span>` : tildeH(f) + esc(time);
     const head = out
       ? (mg ? `<b class="rn-big">Esce tra le ${hmS(r.t - mg)} e le ${hmS(r.t + mg)}</b>` : f === 3 ? `<b class="rn-big">Uscita: orario non stimabile</b>` : `<b class="rn-big">Esce alle ${esc(time)}</b>`)
-      : `da ${esc(place)}`;
+      : `<b class="rn-big">Parte da ${esc(place)} alle ${esc(hmS(partenza + ritardo))}</b>`;
     const sub = out
       ? `<b>${esc(tabName(r.b))}</b> · <span class="rn-small">in linea a ${esc(place)} alle ${esc(h24(R.start))}${coll ? ' · ' + esc(coll[3]) : ''}</span>`
       : `<b>${esc(tabName(r.b))}</b> · ${collTxt}`;
@@ -398,7 +404,7 @@ export async function openTabella(b, highlightTrip) {
         <div class="tb-title">${m ? `Tab. N° <big>${esc(m[2])}</big> Linea <big>${esc(m[1])}</big>` : `<big>${esc(name)}</big> · Linea <big>${esc(lines.join(' › '))}</big>`} ${dep ? `<span class="tb-dep">${esc(dep)}</span>` : ''}</div>
         <div class="tb-grid">
           <span>Cap. And.: <b>${esc(up(capAnd))}</b></span><span>Cap. Rit.: <b>${esc(up(capRit))}</b></span>
-          <span>Dep. appart.: <b>${esc(depotName(dep) || '—')}</b></span><span>${v ? `Vettura: <b>${esc(v.vehicleNo)}</b>` : `Corse: <b>${trips.length}</b>`}</span>
+          <span>Dep. appart.: <b>${esc(depotName(dep) || '—')}</b></span><span id="tbLastVeh">${v ? `Vettura: <b>${esc(v.vehicleNo)}</b>` : 'Ultima vettura: <b>—</b>'}</span>
           <span class="tb-big">Uscita: ${esc(h24(outT))}</span><span class="tb-big">Rientro: ${esc(h24(inT))}</span>
           <span>Ore di guida in linea: <b>${Math.floor(totalMin / 60)}:${String(totalMin % 60).padStart(2, '0')}</b></span><span>Codice: <b>${esc(b.replace(/^0#/, ''))}</b></span>
         </div>
@@ -414,6 +420,10 @@ export async function openTabella(b, highlightTrip) {
     const val = window.prompt('Nome della tabella (es. 913/5). Lascia vuoto per togliere.', (names[nameKey(trips)] || names[plainKey(nameKey(trips))] || ''));
     if (val !== null) { setTabName(b, val.trim()); openTabella(b, highlightTrip); }
   };
+  if (!v) ultimaVettura(trips).then((u) => {
+    const el = document.getElementById('tbLastVeh');
+    if (el && u) el.innerHTML = `Ultima vettura: <b>${esc(u.no)}</b> <small>(${esc(u.quando)})</small>`;
+  });
   const vb = document.getElementById('tbVeh');
   if (vb) vb.onclick = () => { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); };
   // tocco su una corsa: ritardi degli stessi giorni passati
@@ -552,6 +562,24 @@ export function ghostInfo(v) {
   return { missed: next[1], b, name: tabName(b), cur, next, rientro: trips[trips.length - 1][2], tipo, dep: depotOf(trips, runsOf(trips).slice(-1)[0]) };
 }
 
+// ---------- ultima vettura che faceva una tabella (archivio ultimi segnali, aggiornato ogni ~10 min) ----------
+let ultimiCache = { at: 0, data: null };
+async function ultimaVettura(trips) {
+  if (Date.now() - ultimiCache.at > 120_000) {
+    try {
+      const r = await fetch('https://raw.githubusercontent.com/eremite1/bus-roma-live/storico/ultimi.json?t=' + Math.floor(Date.now() / 120000), { cache: 'no-store' });
+      if (r.ok) ultimiCache = { at: Date.now(), data: await r.json() };
+    } catch (e) { return null; }
+  }
+  const ids = new Set(trips.map((t) => t[0]));
+  let best = null;
+  for (const g of Object.values(ultimiCache.data || {})) if (g[5] && ids.has(g[5]) && (!best || g[4] > best[4])) best = g;
+  if (!best) return null;
+  const min = Math.max(0, Math.round((Date.now() / 1000 - best[4]) / 60));
+  const d = new Date(best[4] * 1000);
+  return { no: best[0], quando: `ultimo segnale ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}, ${min < 60 ? min + ' min fa' : Math.floor(min / 60) + ' h fa'}` };
+}
+
 // ---------- storico ritardi di una corsa (raccolti dall'archivio) ----------
 const corseCache = {};
 async function storicoCorsa(cell, t, baseDate) {
@@ -582,6 +610,7 @@ async function storicoCorsa(cell, t, baseDate) {
   if (!ok.length) { box.innerHTML = '<span class="muted">Ancora nessun dato per questa corsa nei giorni precedenti (l\'archivio si sta riempiendo).</span>'; return; }
   const arr = ok.map((x) => x.v[1]).filter((x) => x != null);
   const avg = arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-  box.innerHTML = `<div class="muted">Corsa ${esc(t[1])} nei ${wd === 6 ? 'sabati' : wd === 0 ? 'domeniche' : 'giorni feriali'} precedenti${avg != null ? ` · arrivo medio ${fmt(avg)}` : ''}</div>
-    ${ok.map((x) => `<div class="tb-hrow"><span>${GN[x.d.getDay()]} ${x.d.getDate()}/${x.d.getMonth() + 1}</span><span>partenza ${fmt(x.v[0])}</span><span>arrivo ${fmt(x.v[1])}</span></div>`).join('')}`;
+  box.innerHTML = `<div class="muted">Corsa ${esc(t[1])} nei ${wd === 6 ? 'sabati' : wd === 0 ? 'domeniche' : 'giorni feriali'} precedenti${avg != null ? ` · fine corsa in media ${fmt(avg)}` : ''}</div>
+    <div class="muted">Partenza = anticipo/ritardo alla partenza dal capolinea. Fine corsa = anticipo/ritardo all'arrivo al capolinea rispetto all'orario di fine corsa (${esc(t[2])}), non rispetto alla partenza dopo.</div>
+    ${ok.map((x) => `<div class="tb-hrow"><span>${GN[x.d.getDay()]} ${x.d.getDate()}/${x.d.getMonth() + 1}</span><span>partenza ${fmt(x.v[0])}</span><span>fine corsa ${fmt(x.v[1])}</span></div>`).join('')}`;
 }
