@@ -1,0 +1,13 @@
+import fs from 'fs';
+globalThis.window={CONFIG:{}};globalThis.localStorage={getItem(){return null},setItem(){}};
+globalThis.document={addEventListener(){},getElementById(){return null},querySelector(){return null}};
+globalThis.fetch=async(u)=>{const p='/home/claude/repo/'+String(u).split('?')[0];if(!fs.existsSync(p))throw new Error('no');return{ok:true,json:async()=>JSON.parse(fs.readFileSync(p))}};
+const D=await import('/home/claude/repo/js/data.js');
+D.store.routes=JSON.parse(fs.readFileSync('/home/claude/repo/data/routes.json'));
+const Rr=await import('/home/claude/repo/js/rientri.js');Rr.initRientri({state:{shown:new Map()}});
+const E=await import('/home/claude/repo/js/extra.js');E.initExtra({delayOf:()=>null});
+await Rr.loadBlocks();await D.loadLineStops();
+let lgm;for(const ds of Object.values(D.store.linestops))for(const d of ds)for(const s of d.s)if(s[2]==='Rossellini')lgm=[s[0],s[1]];
+const dep=Rr.rimNow().depositi.G;console.log('Lgt Marzio',lgm,'deposito',dep);
+const t=new Date('2026-12-18T13:11:00');
+const o=await E.extraOptions(lgm,dep,{time:t});for(const x of o)console.log('*',x.title,'| arrivo',x.arr.toTimeString().slice(0,5),'|',x.steps.join(' / '),'|',x.note);

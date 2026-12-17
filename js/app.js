@@ -11,6 +11,7 @@ import { initStorico, openStorico } from './storico.js';
 import { initFoto, openFoto } from './foto.js';
 import { initMonopattini, toggleScooters, scooterState, scooterOption } from './monopattini.js';
 import { initExtra, extraOptions } from './extra.js';
+import { initRiservate, toggleRiservate, openCorsa as openRiservata } from './riservate.js';
 import { initPreferiti, openPreferiti, openTurno, favBtn } from './preferiti.js';
 import { initRientri, ghostInfo, loadBlocks as loadBlocksR, openRientri, onVehicles as rientriUpdate, tabellaText, openTabella, blockOf, tripsOf as tripsOfR, nameKey as nameKeyR, tabName as tabNameR } from './rientri.js';
 import { GpsSource, EstimatedSource, findTransitousTrip, distance, ROME_BOUNDS } from './vehicles.js';
@@ -1374,10 +1375,12 @@ function showExtra(x) {
     <p class="muted">${esc(x.note)}</p>
     ${x.it ? '<div class="actions"><button class="btn" id="exIt">Vedi il tratto con i mezzi</button></div>' : ''}
     ${x.c ? '<div class="actions"><button class="btn ghost" id="exTab">Apri la tabella</button></div>' : ''}
+    ${x.ris ? '<div class="actions"><button class="btn ghost" id="exRis">Vedi la riservata</button></div>' : ''}
     <p class="muted">Sulla mappa le linee sono indicative (in linea d'aria).${x.type === 'deposito' ? " Il passaggio sui bus fuori servizio vale per il personale: fa fede sempre l'autista e la centrale." : ''}</p>`, { type: 'itin' }, { tall: true });
   $('backPlan').onclick = renderPlanList;
   const bi = $('exIt'); if (bi) bi.onclick = () => { state.itins.push(x.it); showItinerary(state.itins.length - 1); };
   const bt = $('exTab'); if (bt) bt.onclick = () => openTabella(x.c.b);
+  const br = $('exRis'); if (br) br.onclick = () => openRiservata(x.ris.id);
 }
 
 function bindWhen() {
@@ -1698,6 +1701,8 @@ initRientri({ openFoto, favBtn, state, openSheet, toast, badge, colorOf, vehicle
   delayOf: (v) => { const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || a.byVehicle.get(v.id.slice(1))); return x ? x.delay : null; } });
 initFoto({ openSheet, toast });
 initMonopattini({ map, toast });
+initRiservate({ map, openSheet, fitTo: (p) => fitTo(p) });
+$('risChip').onclick = async () => { hideSuggest(); $('risChip').classList.toggle('on', await toggleRiservate()); };
 $('scooterChip').classList.toggle('on', scooterState.on);
 $('scooterChip').onclick = async () => { hideSuggest(); $('scooterChip').classList.toggle('on', await toggleScooters()); };
 initPreferiti({ openFoto, state, openSheet, toast, showVehicle: (v) => showVehicle(v), showPoint, showLine: (n) => showLine(n), refreshAtac: () => PROXY && fetchAtacDelays() });

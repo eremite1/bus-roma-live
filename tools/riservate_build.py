@@ -34,8 +34,8 @@ OSM = {
     "piazzale degli Eroi": "Piazzale degli Eroi, Roma", "Santa Maria della Pietà": "Santa Maria della Pietà, Roma",
     "Rimessa ATAC Monte Sacro": "Rimessa ATAC Monte Sacro, Roma",
     "largo Olgiata": "Largo Olgiata, Roma", "Osteria nuova (altezza capolinea ATAC)": "Osteria Nuova, Roma",
-    "stazione Monterotondo (FS)": "Stazione di Monterotondo-Mentana", "Pianabella (stazione di scambio)": "Pianabella, Monterotondo",
-    "stazione Settebagni (FS)": "Stazione di Settebagni, Roma", "Manziana": "Stazione di Manziana-Canale Monterano",
+    "stazione Monterotondo (FS)": "Monterotondo Scalo", "Pianabella (stazione di scambio)": "Via Salaria, Settebagni, Roma",
+    "stazione Settebagni (FS)": "Stazione di Settebagni, Roma", "Manziana": "Manziana",
     "Bracciano": "Stazione di Bracciano", "via Cassia (altezza ospedale Villa San Pietro)": "Ospedale San Pietro Fatebenefratelli, Roma",
 }
 

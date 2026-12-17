@@ -8,6 +8,7 @@
 import { store, loadLineStops } from './data.js';
 import { loadBlocks, blocksNow, runsOf, rimessaRun, isColl, tabName, vehiclesByBlock, rimNow, affidOf, loadDay, todayISO } from './rientri.js';
 import { scooterOption, loadScooters } from './monopattini.js';
+import { passaggi as passaggiRiservate } from './riservate.js';
 
 let C = null;
 export function initExtra(ctx) { C = ctx; }
@@ -53,7 +54,7 @@ export async function extraOptions(from, to, when = null) {
   LIVE = Math.abs(T0 - Date.now()) < 20 * 60_000;
   DAY = isoOf(T0) === todayISO() ? { blocks: blocksNow(), rimessa: rimNow() } : await loadDay(isoOf(T0));
   const out = [];
-  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out)]);
+  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out)]);
   return out.filter((x) => !(when && when.arriveBy) || x.arr <= target).sort((a, b) => a.arr - b.arr);
 }
 let DAY = null;
@@ -170,4 +171,28 @@ async function scooterPlusTransit(from, to, out) {
     } catch (e) { return null; }
   }));
   out.push(...res.filter(Boolean).sort((a, b) => a.arr - b.arr).slice(0, 2));
+}
+
+// ---------- 3) riservate al personale (Grottarossa) ----------
+async function riservate(from, to, out) {
+  const now = nowMin();
+  const res = [];
+  for (const x of await passaggiRiservate()) {
+    const giu = walkMin(dist(x.scendi.ll, to));
+    if (giu > 15) continue;
+    // la corsa può essere di stanotte o di domani notte: provo l'orario così com'è e +24h
+    for (const add of [0, 1440, -1440]) {
+      const ts = x.sali.t + add, ta = x.scendi.t + add;
+      if (ts < now || ts > now + 240) continue;
+      const r = await reach(from, x.sali.ll);
+      if (!r || now + r.min > ts - 2) continue;
+      res.push({ type: 'riservata', arr: at(ta + giu), start: now, ris: x.corsa,
+        title: `🟥 Riservata ${x.corsa.id} (${x.corsa.titolo.split(' / ')[0]})`,
+        steps: [`${r.txt} fino a ${x.sali.n}`, `sali sulla riservata alle ${fmt(ts)}`, `scendi a ${x.scendi.n} alle ${fmt(ta)}`, ...(giu > 1 ? [`${giu} min a piedi fino a destinazione`] : [])],
+        note: 'riservata al personale: orari dal foglio ATAC', pts: [from, x.sali.ll, x.scendi.ll, to] });
+    }
+  }
+  res.sort((a, b) => a.arr - b.arr);
+  const seen = new Set();
+  out.push(...res.filter((o) => !seen.has(o.ris.id) && seen.add(o.ris.id)).slice(0, 3));
 }
