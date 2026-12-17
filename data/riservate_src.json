@@ -1,0 +1,2578 @@
+[
+ {
+  "id": "RVP1",
+  "titolo": "TALENTI - MONTE GENNARO - BETTINI / TALLI - LABIA - QUARRATA",
+  "da": "03:15",
+  "a": "04:20",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "03:15"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "viale di Tor di quinto",
+    "ora": null
+   },
+   {
+    "t": "via del Foro Italico",
+    "ora": null
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "via dei Prati Fiscali",
+    "ora": null
+   },
+   {
+    "t": "viale Tirreno",
+    "ora": null
+   },
+   {
+    "t": "piazza Sempione",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana",
+    "ora": null
+   },
+   {
+    "t": "via Ettore Romagnoli",
+    "ora": null
+   },
+   {
+    "t": "piazza Pier Carlo Talenti",
+    "ora": "03:35"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": null
+   },
+   {
+    "t": "piazza Giuseppe Primoli",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "piazza Monte Gennaro",
+    "ora": "03:45"
+   },
+   {
+    "t": "via delle Vigne nuove (altezza viale Francesco Pasinetti)",
+    "ora": null
+   },
+   {
+    "t": "via Gino Cervi",
+    "ora": null
+   },
+   {
+    "t": "via Amalia Bettini",
+    "ora": "03:50"
+   },
+   {
+    "t": "via Giuseppe Imer",
+    "ora": null
+   },
+   {
+    "t": "viale Cesco Baseggio",
+    "ora": null
+   },
+   {
+    "t": "via Rosina Anselmi",
+    "ora": null
+   },
+   {
+    "t": "via Amalia Bettini",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": "03:55"
+   },
+   {
+    "t": "via Lina Cavalieri",
+    "ora": null
+   },
+   {
+    "t": "viale Titina De Filippo",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": null
+   },
+   {
+    "t": "via Gianna Pederzini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giuseppe Saragat",
+    "ora": null
+   },
+   {
+    "t": "viadotto Sandro Pertini",
+    "ora": null
+   },
+   {
+    "t": "via Altagnana",
+    "ora": null
+   },
+   {
+    "t": "via Quarrata",
+    "ora": "04:10"
+   },
+   {
+    "t": "via Altagnana",
+    "ora": null
+   },
+   {
+    "t": "viadotto Sandro Pertini",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:20"
+   }
+  ]
+ },
+ {
+  "id": "RVP2",
+  "titolo": "FABBRONI - LA STORTA - OLGIATA",
+  "da": "00:25",
+  "a": "01:05",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "00:25"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Fabbroni",
+    "ora": "00:28"
+   },
+   {
+    "t": "via Cassia (direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "via di Grottarossa",
+    "ora": null
+   },
+   {
+    "t": "via di Grottarossa (alt. istituto \"Asisium\" - capolinea ATAC)",
+    "ora": null
+   },
+   {
+    "t": "via di Grottarossa",
+    "ora": null
+   },
+   {
+    "t": "via Cassia (direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "La Storta",
+    "ora": "00:42"
+   },
+   {
+    "t": "via Cassia (direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "largo Olgiata",
+    "ora": "00:47"
+   },
+   {
+    "t": "via Cassia (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:05"
+   }
+  ]
+ },
+ {
+  "id": "RVP3",
+  "titolo": "LABIA - ANTAMORO - PUGLIESE - SEMPIONE",
+  "da": "04:30",
+  "a": "05:32",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:30"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Salaria - uscita Bel Poggio)",
+    "ora": null
+   },
+   {
+    "t": "via Camerata Picena",
+    "ora": null
+   },
+   {
+    "t": "via Rapagnano",
+    "ora": null
+   },
+   {
+    "t": "via Incisa in Val d'Arno",
+    "ora": null
+   },
+   {
+    "t": "via dei Radicofani",
+    "ora": null
+   },
+   {
+    "t": "piazza dei Vocazionisti",
+    "ora": null
+   },
+   {
+    "t": "Via Don Giustino Maria Russolillo",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "04:50"
+   },
+   {
+    "t": "via Gianna Pederzini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giuseppe Saragat",
+    "ora": null
+   },
+   {
+    "t": "viadotto Antonio Segni",
+    "ora": null
+   },
+   {
+    "t": "via delle Vigne nuove",
+    "ora": null
+   },
+   {
+    "t": "piazza Monte Gennaro",
+    "ora": null
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via Giulio Antamoro",
+    "ora": "05:05"
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "piazza Giuseppe Primoli",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "05:10"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "piazza Pier Carlo Talenti",
+    "ora": null
+   },
+   {
+    "t": "via Ettore Romagnoli",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana",
+    "ora": null
+   },
+   {
+    "t": "piazza Sempione",
+    "ora": "05:20"
+   },
+   {
+    "t": "viale Tirreno",
+    "ora": null
+   },
+   {
+    "t": "via di Valle Melaina",
+    "ora": null
+   },
+   {
+    "t": "via Monte Cervialto",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giovanni Gronchi",
+    "ora": null
+   },
+   {
+    "t": "via Camerata Picena",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:32"
+   }
+  ]
+ },
+ {
+  "id": "RVP4",
+  "titolo": "LABIA - TOR LUPARA / RIMESSA ATAC MONTE SACRO",
+  "da": "00:35",
+  "a": "01:55",
+  "note": [
+   "(*) partenza da effettuare dopo il rientro dell'ultima vettura"
+  ],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "00:35"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "tangenziale Est (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana",
+    "ora": null
+   },
+   {
+    "t": "corso Sempione",
+    "ora": null
+   },
+   {
+    "t": "via Maiella",
+    "ora": null
+   },
+   {
+    "t": "Rimessa ATAC Monte Sacro",
+    "ora": "00:55"
+   },
+   {
+    "t": "corso Sempione",
+    "ora": null
+   },
+   {
+    "t": "via Gargano",
+    "ora": null
+   },
+   {
+    "t": "viale Adriatico",
+    "ora": null
+   },
+   {
+    "t": "piazza Monte Gennaro",
+    "ora": null
+   },
+   {
+    "t": "via Isole Curzolane",
+    "ora": null
+   },
+   {
+    "t": "via Monte Cervialto",
+    "ora": null
+   },
+   {
+    "t": "piazza Ottaviano Vimercati",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Della Seta",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": null
+   },
+   {
+    "t": "viale Lina Cavalieri",
+    "ora": null
+   },
+   {
+    "t": "viale Titina De Filippo",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "01:05"
+   },
+   {
+    "t": "via Rosetta Pampanini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giuseppe Saragat",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giovanni Gronchi",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "piazza Primoli",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "via di Casal Boccone",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana (direzione fuori Roma)",
+    "ora": null
+   },
+   {
+    "t": "via Alessandro Manzoni (Tor Lupara - capolinea ATAC)",
+    "ora": "01:25"
+   },
+   {
+    "t": "via Nomentana (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:55"
+   }
+  ]
+ },
+ {
+  "id": "RVP5",
+  "titolo": "MONTEROTONDO (FS) / PIANABELLA - SETTEBAGNI (FS)",
+  "da": "03:40",
+  "a": "04:30",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "03:40"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Salaria - direzione Rieti)",
+    "ora": null
+   },
+   {
+    "t": "via Salaria (direzione Rieti)",
+    "ora": null
+   },
+   {
+    "t": "stazione Monterotondo (FS)",
+    "ora": "04:00"
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "Pianabella (stazione di scambio)",
+    "ora": "04:10"
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "stazione Settebagni (FS)",
+    "ora": null
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:30"
+   }
+  ]
+ },
+ {
+  "id": "RVP6",
+  "titolo": "PUGLIESE - TOR LUPARA / LABIA - CONCA D'ORO (MB1)",
+  "da": "01:20",
+  "a": "02:40",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:20"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Bel Poggio)",
+    "ora": null
+   },
+   {
+    "t": "via Camerata Picena",
+    "ora": null
+   },
+   {
+    "t": "via Rapagnano",
+    "ora": null
+   },
+   {
+    "t": "via di San Leo",
+    "ora": null
+   },
+   {
+    "t": "stazione Fidene (FS)",
+    "ora": null
+   },
+   {
+    "t": "via Incisa in Val d'Arno",
+    "ora": null
+   },
+   {
+    "t": "via dei Radicofani",
+    "ora": null
+   },
+   {
+    "t": "piazza dei Vocazionisti",
+    "ora": null
+   },
+   {
+    "t": "Via Don Giustino Maria Russolillo",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "01:45"
+   },
+   {
+    "t": "via Titina De Filippo",
+    "ora": null
+   },
+   {
+    "t": "via Lina Cavalieri",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Della Seta",
+    "ora": null
+   },
+   {
+    "t": "via Monte Cervialto",
+    "ora": null
+   },
+   {
+    "t": "via di Valle Melaina",
+    "ora": null
+   },
+   {
+    "t": "viale Tirreno",
+    "ora": null
+   },
+   {
+    "t": "stazione Conca d'oro (MB1)",
+    "ora": "02:00"
+   },
+   {
+    "t": "viale Tirreno",
+    "ora": null
+   },
+   {
+    "t": "via Pantelleria",
+    "ora": null
+   },
+   {
+    "t": "viale Jonio",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "02:05"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "via di Casal Boccone",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana (direzione Mentana)",
+    "ora": null
+   },
+   {
+    "t": "via Alessandro Manzoni (Tor Lupara - capolinea ATAC)",
+    "ora": "02:18"
+   },
+   {
+    "t": "via Nomentana (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:40"
+   }
+  ]
+ },
+ {
+  "id": "RVP7",
+  "titolo": "SEMPIONE - CONCA D'ORO (MB1)",
+  "da": "04:20",
+  "a": "05:00",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:20"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "tangenziale Est (direz. Salaria - uscita via Nomentana nuova)",
+    "ora": null
+   },
+   {
+    "t": "corso Sempione",
+    "ora": "04:40"
+   },
+   {
+    "t": "viale Tirreno",
+    "ora": null
+   },
+   {
+    "t": "via Val di Cogne",
+    "ora": null
+   },
+   {
+    "t": "stazione Conca d'oro (MB1)",
+    "ora": "04:45"
+   },
+   {
+    "t": "via Conca d'oro",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana nuova",
+    "ora": null
+   },
+   {
+    "t": "tangenziale Est (direzione stadio - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:00"
+   }
+  ]
+ },
+ {
+  "id": "RVP8",
+  "titolo": "PORTA DI ROMA - LABIA - PUGLIESE",
+  "da": "01:03",
+  "a": "01:43",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:03"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Vigne nuove / IKEA)",
+    "ora": null
+   },
+   {
+    "t": "via di Settebagni",
+    "ora": null
+   },
+   {
+    "t": "via Franco Arcalli",
+    "ora": null
+   },
+   {
+    "t": "Porta di Roma (altezza capolinea ATAC)",
+    "ora": "01:13"
+   },
+   {
+    "t": "via Monte Giberto",
+    "ora": null
+   },
+   {
+    "t": "viadotto Sandro Pertini",
+    "ora": null
+   },
+   {
+    "t": "via Gianna Pederzini",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "01:20"
+   },
+   {
+    "t": "via Gianna Pederzini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giuseppe Saragat",
+    "ora": null
+   },
+   {
+    "t": "viadotto Antonio Segni",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giovanni Gronchi",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "01:30"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giovanni Gronchi",
+    "ora": null
+   },
+   {
+    "t": "viadotto Antonio Segni",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giuseppe Saragat",
+    "ora": null
+   },
+   {
+    "t": "viadotto Sandro Pertini",
+    "ora": null
+   },
+   {
+    "t": "via Monte Urano",
+    "ora": null
+   },
+   {
+    "t": "via Camerata Picena",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:43"
+   }
+  ]
+ },
+ {
+  "id": "RVP9",
+  "titolo": "CESANO - OLGIATA - LA STORTA - EROI / CLODIO - PONTE MILVIO",
+  "da": "03:21",
+  "a": "05:00",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "03:21"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Cassia - uscita SS2bis Cassia Veientana)",
+    "ora": null
+   },
+   {
+    "t": "via Veientana nuova",
+    "ora": null
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "via Cesanese",
+    "ora": null
+   },
+   {
+    "t": "Cesano",
+    "ora": "03:55"
+   },
+   {
+    "t": "via di Monte Sant'Andrea",
+    "ora": null
+   },
+   {
+    "t": "via della stazione di Cesano",
+    "ora": null
+   },
+   {
+    "t": "via Baccanello",
+    "ora": null
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "largo Olgiata",
+    "ora": "04:10"
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "La Storta",
+    "ora": "04:15"
+   },
+   {
+    "t": "via Trionfale",
+    "ora": null
+   },
+   {
+    "t": "via Prisciano",
+    "ora": null
+   },
+   {
+    "t": "viale delle Medaglie d'oro",
+    "ora": null
+   },
+   {
+    "t": "piazzale degli Eroi",
+    "ora": "04:40"
+   },
+   {
+    "t": "circonvallazione Trionfale",
+    "ora": null
+   },
+   {
+    "t": "circonvallazione Clodia",
+    "ora": null
+   },
+   {
+    "t": "piazzale Clodio",
+    "ora": "04:45"
+   },
+   {
+    "t": "circonvallazione Clodia",
+    "ora": null
+   },
+   {
+    "t": "piazzale Maresciallo Giardino",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Diaz",
+    "ora": null
+   },
+   {
+    "t": "piazzale di Ponte Milvio",
+    "ora": "04:53"
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:00"
+   }
+  ]
+ },
+ {
+  "id": "RVP10",
+  "titolo": "RISORGIMENTO - EROI - CAMILLUCCIA / S. MARIA PIETA' - CASSIA",
+  "da": "01:10",
+  "a": "02:20",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:10"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "piazzale Ponte Milvio",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Diaz",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": null
+   },
+   {
+    "t": "viale Angelico",
+    "ora": null
+   },
+   {
+    "t": "via Ottaviano",
+    "ora": null
+   },
+   {
+    "t": "piazza Risorgimento",
+    "ora": "01:30"
+   },
+   {
+    "t": "via Leone IV",
+    "ora": null
+   },
+   {
+    "t": "largo Trionfale",
+    "ora": null
+   },
+   {
+    "t": "via Andrea Doria",
+    "ora": null
+   },
+   {
+    "t": "piazzale degli Eroi",
+    "ora": "01:35"
+   },
+   {
+    "t": "via Medaglie d'oro",
+    "ora": null
+   },
+   {
+    "t": "via della Camilluccia",
+    "ora": "01:40"
+   },
+   {
+    "t": "via Egea",
+    "ora": null
+   },
+   {
+    "t": "via Trionfale",
+    "ora": null
+   },
+   {
+    "t": "Santa Maria della Pietà",
+    "ora": "01:45"
+   },
+   {
+    "t": "via Trionfale",
+    "ora": null
+   },
+   {
+    "t": "via Cassia",
+    "ora": "02:00"
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:20"
+   }
+  ]
+ },
+ {
+  "id": "RVP11",
+  "titolo": "OSTERIA NUOVA - LA STORTA - CASSIA",
+  "da": "04:12",
+  "a": "05:25",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:12"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Cassia - uscita Cassia)",
+    "ora": null
+   },
+   {
+    "t": "via Cassia (direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "via Braccianese",
+    "ora": null
+   },
+   {
+    "t": "Osteria nuova (altezza capolinea ATAC)",
+    "ora": "04:45"
+   },
+   {
+    "t": "via Braccianese",
+    "ora": null
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "stazione Olgiata (FS)",
+    "ora": null
+   },
+   {
+    "t": "via Cassia - La Storta (altezza DAZIO)",
+    "ora": "05:05"
+   },
+   {
+    "t": "via Cassia (altezza ospedale Villa San Pietro)",
+    "ora": "05:13"
+   },
+   {
+    "t": "via Fabbroni",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:25"
+   }
+  ]
+ },
+ {
+  "id": "RVP12",
+  "titolo": "TRIONFALE - OLGIATA (FS) / TOR DI QUINTO - MANCINI - CLODIO",
+  "da": "01:30",
+  "a": "02:45",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:30"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": "01:35"
+   },
+   {
+    "t": "ponte Flaminio",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Thaon di Revel",
+    "ora": null
+   },
+   {
+    "t": "piazza Antonio Mancini",
+    "ora": "01:40"
+   },
+   {
+    "t": "ponte Duca d'Aosta",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": null
+   },
+   {
+    "t": "piazzale Maresciallo Giardino",
+    "ora": null
+   },
+   {
+    "t": "lungotevere della Vittoria",
+    "ora": null
+   },
+   {
+    "t": "piazza Giuseppe Mazzini",
+    "ora": null
+   },
+   {
+    "t": "viale Giuseppe Mazzini",
+    "ora": null
+   },
+   {
+    "t": "piazzale Clodio",
+    "ora": "01:50"
+   },
+   {
+    "t": "piazzale degli Eroi",
+    "ora": null
+   },
+   {
+    "t": "viale Medaglie d'oro",
+    "ora": null
+   },
+   {
+    "t": "via della Camiluccia",
+    "ora": null
+   },
+   {
+    "t": "via Trionfale",
+    "ora": "02:05"
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "La Storta",
+    "ora": null
+   },
+   {
+    "t": "stazione Olgiata (FS)",
+    "ora": "02:25"
+   },
+   {
+    "t": "via Vincenzo Tieri",
+    "ora": null
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:45"
+   }
+  ]
+ },
+ {
+  "id": "RVP13",
+  "titolo": "TOR LUPARA - PUGLIESE - PORTA DI ROMA / LABIA - RIMESSA ATAC MONTE SACRO",
+  "da": "03:40",
+  "a": "05:15",
+  "note": [],
+  "righe": [
+   {
+    "t": "via Nomentana (direzione Mentana)",
+    "ora": null
+   },
+   {
+    "t": "via Alessandro Manzoni - Tor Lupara (capolinea ATAC)",
+    "ora": "04:00"
+   },
+   {
+    "t": "via Nomentana (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "Capobianco (rotatoria)",
+    "ora": null
+   },
+   {
+    "t": "via Dante da Maiano",
+    "ora": null
+   },
+   {
+    "t": "via Rinaldo d'Aquino",
+    "ora": null
+   },
+   {
+    "t": "via Belmonte in Sabina",
+    "ora": null
+   },
+   {
+    "t": "piazza Urbania",
+    "ora": null
+   },
+   {
+    "t": "via Fabriano",
+    "ora": null
+   },
+   {
+    "t": "via del Casale di San Basilio",
+    "ora": null
+   },
+   {
+    "t": "via di Casal Boccone",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "04:20"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "via di Casal Boccone",
+    "ora": null
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via di Tor San Giovanni/Marmorale (altezza capolinea ATAC)",
+    "ora": null
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via di Settebagni",
+    "ora": null
+   },
+   {
+    "t": "via Franco Arcalli",
+    "ora": null
+   },
+   {
+    "t": "Porta di Roma (altezza capolinea ATAC)",
+    "ora": "04:30"
+   },
+   {
+    "t": "via Elsa De Giorgi",
+    "ora": null
+   },
+   {
+    "t": "via delle Vigne nuove",
+    "ora": null
+   },
+   {
+    "t": "viadotto Antonio Segni",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": null
+   },
+   {
+    "t": "viale Titina De Filippo",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "04:40"
+   },
+   {
+    "t": "viale Titina De Filippo",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": null
+   },
+   {
+    "t": "via Ugo della Seta",
+    "ora": null
+   },
+   {
+    "t": "piazza Ottaviano Vimercati",
+    "ora": null
+   },
+   {
+    "t": "via di Monte Cervialto",
+    "ora": null
+   },
+   {
+    "t": "via delle Isole Curzolane",
+    "ora": null
+   },
+   {
+    "t": "piazza Monte Gennaro",
+    "ora": null
+   },
+   {
+    "t": "via Stelvio",
+    "ora": null
+   },
+   {
+    "t": "viale Carnaro",
+    "ora": null
+   },
+   {
+    "t": "via Maiella",
+    "ora": null
+   },
+   {
+    "t": "Rimessa ATAC Monte Sacro",
+    "ora": "04:52"
+   },
+   {
+    "t": "via Maiella",
+    "ora": null
+   },
+   {
+    "t": "corso Sempione",
+    "ora": null
+   },
+   {
+    "t": "via Nomentana",
+    "ora": null
+   },
+   {
+    "t": "tangenziale Est (direzione stadio - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:15"
+   }
+  ]
+ },
+ {
+  "id": "RVP14",
+  "titolo": "FABBRONI - CASSIA - PONTE MILVIO / MARESCIALLO CADORNA - CLODIO",
+  "da": "01:10",
+  "a": "02:05",
+  "note": [
+   "(*) Transito esclusivo con vetture di tipo corto"
+  ],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:10"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Fabbroni",
+    "ora": "01:15"
+   },
+   {
+    "t": "via Cassia (direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "via di San Godenzo (*)",
+    "ora": null
+   },
+   {
+    "t": "via Cassia (direzione centro)",
+    "ora": "01:25"
+   },
+   {
+    "t": "corso di Francia",
+    "ora": null
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "piazzale Ponte Milvio",
+    "ora": "01:32"
+   },
+   {
+    "t": "lungotevere Maresciallo Diaz",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": "01:35"
+   },
+   {
+    "t": "viale Angelico",
+    "ora": null
+   },
+   {
+    "t": "piazzale Clodio",
+    "ora": "01:45"
+   },
+   {
+    "t": "circonvallazione Clodia",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": null
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:05"
+   }
+  ]
+ },
+ {
+  "id": "RVP15",
+  "titolo": "MAZZINI - VALLE AURELIA / RISORGIMENTO - PONTE MILVIO",
+  "da": "03:30",
+  "a": "04:35",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "03:30"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia nuova",
+    "ora": null
+   },
+   {
+    "t": "corso di Francia",
+    "ora": "03:40"
+   },
+   {
+    "t": "viale Maresciallo Pilsudski",
+    "ora": null
+   },
+   {
+    "t": "piazzale delle Belle Arti",
+    "ora": null
+   },
+   {
+    "t": "ponte Risorgimento",
+    "ora": null
+   },
+   {
+    "t": "piazza Giuseppe Mazzini",
+    "ora": "03:51"
+   },
+   {
+    "t": "via Giuseppe Ferrari",
+    "ora": null
+   },
+   {
+    "t": "viale delle Milizie",
+    "ora": null
+   },
+   {
+    "t": "via Andrea Doria",
+    "ora": "03:56"
+   },
+   {
+    "t": "via Ruggero di Lauria",
+    "ora": null
+   },
+   {
+    "t": "via Francesco Caracciolo",
+    "ora": null
+   },
+   {
+    "t": "via Angelo Emo",
+    "ora": null
+   },
+   {
+    "t": "via Baldo degli Ubaldi",
+    "ora": null
+   },
+   {
+    "t": "viale di Valle Aurelia",
+    "ora": "04:00"
+   },
+   {
+    "t": "via Ettore Stampini",
+    "ora": null
+   },
+   {
+    "t": "via Umberto Moricca",
+    "ora": null
+   },
+   {
+    "t": "via Baldo degli Ubaldi",
+    "ora": "04:02"
+   },
+   {
+    "t": "via Marcantonio Bragadin",
+    "ora": null
+   },
+   {
+    "t": "viale Cipro",
+    "ora": null
+   },
+   {
+    "t": "piazzale degli Eroi",
+    "ora": "04:05"
+   },
+   {
+    "t": "via Andrea Doria",
+    "ora": null
+   },
+   {
+    "t": "largo Trionfale",
+    "ora": "04:08"
+   },
+   {
+    "t": "via Leone IV",
+    "ora": null
+   },
+   {
+    "t": "piazza Risorgimento",
+    "ora": "04:10"
+   },
+   {
+    "t": "via Crescenzio",
+    "ora": null
+   },
+   {
+    "t": "piazza Cavour",
+    "ora": null
+   },
+   {
+    "t": "via Cicerone",
+    "ora": null
+   },
+   {
+    "t": "via Marcantonio Colonna",
+    "ora": null
+   },
+   {
+    "t": "viale delle Milizie",
+    "ora": null
+   },
+   {
+    "t": "via della Giuliana",
+    "ora": null
+   },
+   {
+    "t": "piazzale Clodio",
+    "ora": null
+   },
+   {
+    "t": "circonvallazione Clodia",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Diaz",
+    "ora": null
+   },
+   {
+    "t": "piazzale di Ponte Milvio",
+    "ora": "04:23"
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "corso di Francia",
+    "ora": "04:25"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:35"
+   }
+  ]
+ },
+ {
+  "id": "RVP16",
+  "titolo": "PORTA DI ROMA - PUGLIESE",
+  "da": "01:30",
+  "a": "02:10",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:30"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Vigne nuove / IKEA)",
+    "ora": null
+   },
+   {
+    "t": "via di Settebagni",
+    "ora": null
+   },
+   {
+    "t": "via Franco Arcalli",
+    "ora": null
+   },
+   {
+    "t": "Porta di Roma (altezza capolinea ATAC)",
+    "ora": "01:42"
+   },
+   {
+    "t": "via Franco Arcalli",
+    "ora": null
+   },
+   {
+    "t": "via Vigne nuove",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giovanni Gronchi",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "01:52"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "via Prati Fiscali",
+    "ora": null
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "via Olimpica",
+    "ora": null
+   },
+   {
+    "t": "via Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:10"
+   }
+  ]
+ },
+ {
+  "id": "RVP17",
+  "titolo": "MAZZINI - VALLE AURELIA / RISORGIMENTO - PONTE MILVIO",
+  "da": "04:30",
+  "a": "05:35",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:30"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia nuova",
+    "ora": null
+   },
+   {
+    "t": "corso di Francia",
+    "ora": "04:40"
+   },
+   {
+    "t": "viale Maresciallo Pilsudski",
+    "ora": null
+   },
+   {
+    "t": "piazzale delle Belle Arti",
+    "ora": null
+   },
+   {
+    "t": "ponte Risorgimento",
+    "ora": null
+   },
+   {
+    "t": "piazza Giuseppe Mazzini",
+    "ora": "04:51"
+   },
+   {
+    "t": "via Giuseppe Ferrari",
+    "ora": null
+   },
+   {
+    "t": "viale delle Milizie",
+    "ora": null
+   },
+   {
+    "t": "via Andrea Doria",
+    "ora": "04:56"
+   },
+   {
+    "t": "via Ruggero di Lauria",
+    "ora": null
+   },
+   {
+    "t": "via Francesco Caracciolo",
+    "ora": null
+   },
+   {
+    "t": "via Angelo Emo",
+    "ora": null
+   },
+   {
+    "t": "via Baldo degli Ubaldi",
+    "ora": null
+   },
+   {
+    "t": "viale di Valle Aurelia",
+    "ora": "05:00"
+   },
+   {
+    "t": "via Ettore Stampini",
+    "ora": null
+   },
+   {
+    "t": "via Umberto Moricca",
+    "ora": null
+   },
+   {
+    "t": "via Baldo degli Ubaldi",
+    "ora": "05:02"
+   },
+   {
+    "t": "via Marcantonio Bragadin",
+    "ora": null
+   },
+   {
+    "t": "viale Cipro",
+    "ora": null
+   },
+   {
+    "t": "piazzale degli Eroi",
+    "ora": "05:05"
+   },
+   {
+    "t": "via Andrea Doria",
+    "ora": null
+   },
+   {
+    "t": "largo Trionfale",
+    "ora": "05:08"
+   },
+   {
+    "t": "via Leone IV",
+    "ora": null
+   },
+   {
+    "t": "piazza Risorgimento",
+    "ora": "05:10"
+   },
+   {
+    "t": "via Crescenzio",
+    "ora": null
+   },
+   {
+    "t": "piazza Cavour",
+    "ora": null
+   },
+   {
+    "t": "via Cicerone",
+    "ora": null
+   },
+   {
+    "t": "via Marcantonio Colonna",
+    "ora": null
+   },
+   {
+    "t": "viale delle Milizie",
+    "ora": null
+   },
+   {
+    "t": "via della Giuliana",
+    "ora": null
+   },
+   {
+    "t": "piazzale Clodio",
+    "ora": null
+   },
+   {
+    "t": "circonvallazione Clodia",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Cadorna",
+    "ora": null
+   },
+   {
+    "t": "lungotevere Maresciallo Diaz",
+    "ora": null
+   },
+   {
+    "t": "piazzale di Ponte Milvio",
+    "ora": "05:23"
+   },
+   {
+    "t": "viale di Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "corso di Francia",
+    "ora": "05:25"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:35"
+   }
+  ]
+ },
+ {
+  "id": "RVP18",
+  "titolo": "LABIA - ANTAMORO - PUGLIESE",
+  "da": "23:20",
+  "a": "00:10",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "23:20"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Fidene)",
+    "ora": null
+   },
+   {
+    "t": "via Monte Urano",
+    "ora": null
+   },
+   {
+    "t": "via Camerata Picena",
+    "ora": null
+   },
+   {
+    "t": "viadotto Sandro Pertini",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "23:35"
+   },
+   {
+    "t": "via Gianna Pederzini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giuseppe Saragat",
+    "ora": null
+   },
+   {
+    "t": "viadotto Antonio Segni",
+    "ora": null
+   },
+   {
+    "t": "via Vigne nuove",
+    "ora": null
+   },
+   {
+    "t": "piazza Monte Gennaro",
+    "ora": null
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via Giulio Antamoro",
+    "ora": "23:45"
+   },
+   {
+    "t": "via della Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "piazza Giuseppe Primoli",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "23:55"
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "via dei Prati Fiscali",
+    "ora": null
+   },
+   {
+    "t": "tangenziale Est (direzione stadio - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Tor di Quinto",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "00:10"
+   }
+  ]
+ },
+ {
+  "id": "RVP19",
+  "titolo": "MANZIANA - BRACCIANO / LA STORTA - LA GIUSTINIANA",
+  "da": "03:06",
+  "a": "04:52",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "03:06"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Cassia - uscita Cassia - direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "La Storta",
+    "ora": null
+   },
+   {
+    "t": "Braccianese",
+    "ora": null
+   },
+   {
+    "t": "Manziana",
+    "ora": "03:55"
+   },
+   {
+    "t": "Bracciano",
+    "ora": "04:05"
+   },
+   {
+    "t": "Osteria nuova (altezza capolinea ATAC)",
+    "ora": null
+   },
+   {
+    "t": "via Anguillarese",
+    "ora": null
+   },
+   {
+    "t": "stazione Olgiata (FS)",
+    "ora": null
+   },
+   {
+    "t": "La Storta",
+    "ora": "04:30"
+   },
+   {
+    "t": "stazione La Giustiniana (FS)",
+    "ora": "04:35"
+   },
+   {
+    "t": "via Cassia (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:52"
+   }
+  ]
+ },
+ {
+  "id": "RVP20",
+  "titolo": "SAXA RUBRA - VALLE MURICANA - TOFFIA",
+  "da": "01:10",
+  "a": "02:10",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:10"
+   },
+   {
+    "t": "via Flaminia",
+    "ora": null
+   },
+   {
+    "t": "piazza Saxa Rubra",
+    "ora": "01:20"
+   },
+   {
+    "t": "via della Giustiniana",
+    "ora": null
+   },
+   {
+    "t": "via Concesio",
+    "ora": null
+   },
+   {
+    "t": "via di Valle Muricana (km 8,300)",
+    "ora": "01:40"
+   },
+   {
+    "t": "via Concesio",
+    "ora": null
+   },
+   {
+    "t": "via della Giustiniana",
+    "ora": null
+   },
+   {
+    "t": "piazza Saxa Rubra",
+    "ora": null
+   },
+   {
+    "t": "via Tiberina",
+    "ora": null
+   },
+   {
+    "t": "via Toffia",
+    "ora": "01:55"
+   },
+   {
+    "t": "via Tiberina (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:10"
+   }
+  ]
+ },
+ {
+  "id": "RVP21",
+  "titolo": "PORTA DI ROMA - PUGLIESE / VIMERCATI - LABIA",
+  "da": "04:00",
+  "a": "04:50",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:00"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Vigne nuove / IKEA)",
+    "ora": null
+   },
+   {
+    "t": "via di Settebagni",
+    "ora": null
+   },
+   {
+    "t": "via Franco Arcalli",
+    "ora": null
+   },
+   {
+    "t": "Porta di Roma (altezza capolinea ATAC)",
+    "ora": "04:15"
+   },
+   {
+    "t": "via Franco Arcalli",
+    "ora": null
+   },
+   {
+    "t": "via di Settebagni",
+    "ora": null
+   },
+   {
+    "t": "sottopasso direzione Bufalotta",
+    "ora": null
+   },
+   {
+    "t": "via di Casal Boccone",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Ojetti",
+    "ora": null
+   },
+   {
+    "t": "largo Sergio Pugliese",
+    "ora": "04:25"
+   },
+   {
+    "t": "via Renato Fucini",
+    "ora": null
+   },
+   {
+    "t": "viadotto Giovanni Gronchi",
+    "ora": null
+   },
+   {
+    "t": "viadotto Antonio Segni",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": null
+   },
+   {
+    "t": "via Ugo Della Seta",
+    "ora": null
+   },
+   {
+    "t": "piazza Ottaviano Vimercati",
+    "ora": "04:30"
+   },
+   {
+    "t": "via Ugo Della Seta",
+    "ora": null
+   },
+   {
+    "t": "via Virgilio Talli",
+    "ora": null
+   },
+   {
+    "t": "viale Titina De Filippo",
+    "ora": null
+   },
+   {
+    "t": "largo Fausta Labia",
+    "ora": "04:35"
+   },
+   {
+    "t": "viadotto Sandro Pertini",
+    "ora": null
+   },
+   {
+    "t": "via Camerata Picena",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "04:50"
+   }
+  ]
+ },
+ {
+  "id": "RVP22",
+  "titolo": "OLGIATA - CESANO (FS) - OSTERIA NUOVA",
+  "da": "01:00",
+  "a": "02:20",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:00"
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Fabbroni",
+    "ora": null
+   },
+   {
+    "t": "via Cassia (direzione Viterbo)",
+    "ora": null
+   },
+   {
+    "t": "stazione La Giustiniana (FS)",
+    "ora": null
+   },
+   {
+    "t": "stazione La Storta (FS)",
+    "ora": null
+   },
+   {
+    "t": "largo Olgiata",
+    "ora": "01:25"
+   },
+   {
+    "t": "via Cassia",
+    "ora": null
+   },
+   {
+    "t": "via di Baccanello",
+    "ora": null
+   },
+   {
+    "t": "stazione Cesano (FS)",
+    "ora": "01:40"
+   },
+   {
+    "t": "via della stazione di Cesano",
+    "ora": null
+   },
+   {
+    "t": "via Braccianese",
+    "ora": null
+   },
+   {
+    "t": "Osteria nuova (altezza capolinea ATAC)",
+    "ora": "01:50"
+   },
+   {
+    "t": "via Braccianese",
+    "ora": null
+   },
+   {
+    "t": "via Cassia (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Tor di Quinto)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:20"
+   }
+  ]
+ },
+ {
+  "id": "RVP23",
+  "titolo": "MONTEROTONDO (FS) / PIANABELLA - SETTEBAGNI (FS)",
+  "da": "01:20",
+  "a": "02:10",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "01:20"
+   },
+   {
+    "t": "via Flaminia",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Salaria - direzione Rieti)",
+    "ora": null
+   },
+   {
+    "t": "via Salaria (direzione Rieti)",
+    "ora": null
+   },
+   {
+    "t": "stazione Monterotondo (FS)",
+    "ora": "01:40"
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "Pianabella (stazione di scambio)",
+    "ora": "01:50"
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "stazione Settebagni (FS)",
+    "ora": null
+   },
+   {
+    "t": "via Salaria",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (uscita Flaminia - direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "02:10"
+   }
+  ]
+ },
+ {
+  "id": "RVP24",
+  "titolo": "SETTEBAGNI (FS)",
+  "da": "05:20",
+  "a": "06:10",
+  "note": [],
+  "righe": [
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "05:20"
+   },
+   {
+    "t": "via Flaminia (direzione G.R.A.)",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Firenze - uscita Salaria - direzione Rieti)",
+    "ora": null
+   },
+   {
+    "t": "via Salaria (direzione Rieti)",
+    "ora": null
+   },
+   {
+    "t": "stazione Settebagni (FS)",
+    "ora": "05:50"
+   },
+   {
+    "t": "via Salaria (direzione Roma)",
+    "ora": null
+   },
+   {
+    "t": "via di Castel Giubileo (altezza fermata Co.Tra.L.)",
+    "ora": null
+   },
+   {
+    "t": "via di Grottazzolina",
+    "ora": null
+   },
+   {
+    "t": "salita di Castel Giubileo",
+    "ora": null
+   },
+   {
+    "t": "G.R.A. (direzione Flaminia - uscita Flaminia - direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "via Flaminia (direzione centro)",
+    "ora": null
+   },
+   {
+    "t": "RIMESSA ATAC GROTTAROSSA",
+    "ora": "06:10"
+   }
+  ]
+ }
+]
