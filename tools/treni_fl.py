@@ -28,14 +28,16 @@ def get(url, js=True):
 def codice(nome):
     # provo il nome intero e poi l'ultima parola (es. "SALARIO"), tenendo la riga che contiene tutte le parole
     parole = nome.replace("'", " ").split()
-    for q in (nome, parole[-1]):
+    senza = [w for w in parole if w != "ROMA"]
+    prove = [nome, " ".join(senza), "ROMA " + senza[0], senza[0], nome.replace("'", " ")]
+    for q in prove:
         txt = get(f"{VT}/autocompletaStazione/{urllib.parse.quote(q)}", js=False)
         for riga in txt.splitlines():
             if "|" not in riga:
                 continue
             n, c = riga.split("|")
             nn = n.upper().replace("'", " ")
-            if all(w in nn for w in parole if w != "ROMA"):
+            if all(w in nn.split() for w in senza):
                 return c.strip()
     return None
 
@@ -68,7 +70,9 @@ def main():
             codici[nome] = codice(vt)
         except Exception as e:
             print("codice", nome, e)
-        staz[nome] = (coord_vt(codici[nome]) if codici.get(nome) else None) or coord(osm)
+        ll = (coord_vt(codici[nome]) if codici.get(nome) else None) or coord(osm)
+        # solo coordinate nel Lazio (scarto omonimi altrove)
+        staz[nome] = ll if ll and 11.8 < ll[0] < 13.2 and 41.5 < ll[1] < 42.4 else None
     print("stazioni:", codici, staz)
     giorni = {}
     oggi = datetime.now(ROME).replace(minute=0, second=0, microsecond=0)
