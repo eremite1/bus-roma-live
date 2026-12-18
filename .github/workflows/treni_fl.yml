@@ -1,0 +1,19 @@
+name: Treni FL1 (ViaggiaTreno)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/treni_fl.py']
+  schedule:
+    - cron: '7 2 * * *'
+permissions:
+  contents: write
+jobs:
+  orari:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/treni_fl.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/treni_fl.json && git commit -qm "Orari treni FL1" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
