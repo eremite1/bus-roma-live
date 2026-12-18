@@ -12,6 +12,7 @@ import { initFoto, openFoto } from './foto.js';
 import { initMonopattini, toggleScooters, scooterState, scooterOption } from './monopattini.js';
 import { initExtra, extraOptions } from './extra.js';
 import { initViaggio, startViaggio } from './viaggio.js';
+import { initTreni } from './treni.js';
 import { initRiservate, toggleRiservate, openCorsa as openRiservata } from './riservate.js';
 import { initPreferiti, openPreferiti, openTurno, favBtn } from './preferiti.js';
 import { initRientri, ghostInfo, loadBlocks as loadBlocksR, openRientri, onVehicles as rientriUpdate, tabellaText, openTabella, blockOf, tripsOf as tripsOfR, nameKey as nameKeyR, tabName as tabNameR } from './rientri.js';
@@ -1711,6 +1712,7 @@ initRientri({ openFoto, favBtn, state, openSheet, toast, badge, colorOf, vehicle
   delayOf: (v) => { const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || a.byVehicle.get(v.id.slice(1))); return x ? x.delay : null; } });
 initFoto({ openSheet, toast });
 initMonopattini({ map, toast });
+initTreni({ map, openSheet });
 initViaggio({ api, state, openSheet, closeSheet, toast, showPoint, delayOf: (v) => { const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || a.byVehicle.get(String(v.id).slice(1))); return x ? x.delay : null; } });
 initRiservate({ map, openSheet, fitTo: (p) => fitTo(p) });
 $('risChip').onclick = async () => { hideSuggest(); $('risChip').classList.toggle('on', await toggleRiservate()); };

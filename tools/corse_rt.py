@@ -151,6 +151,38 @@ def salva_uscite(usc, now):
     usc["nuove"] = []
 
 
+VT = "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
+
+
+def treni_live(now):
+    """Treni FL1 in viaggio adesso: ritardo e ultima stazione toccata (ViaggiaTreno) -> archivio/treni_live.json"""
+    import urllib.request
+    try:
+        raw = subprocess.run(["git", "show", "origin/main:data/treni_fl.json"], cwd=os.path.dirname(HERE), capture_output=True, text=True).stdout
+        fl = json.loads(raw)
+    except Exception:
+        return
+    oggi = now.strftime("%Y-%m-%d")
+    corse, ids = fl.get("giorni", {}).get(oggi, []), fl.get("treni", {}).get(oggi, [])
+    nowm = now.hour * 60 + now.minute
+    out = {"ora": int(time.time()), "treni": {}}
+    for orig, num, ms, i in ids:
+        c = corse[i]
+        a, b = mins(c[0][1]), mins(c[-1][1])
+        if not (a - 10 <= nowm <= b + 30):
+            continue
+        try:
+            req = urllib.request.Request(f"{VT}/andamentoTreno/{orig}/{num}/{ms}", headers={"User-Agent": "Mozilla/5.0 (CarlettiBus)"})
+            d = json.loads(urllib.request.urlopen(req, timeout=15).read())
+        except Exception:
+            continue
+        ult = d.get("stazioneUltimoRilevamento") or ""
+        out["treni"][str(num)] = [d.get("ritardo"), ult.title().replace("Roma ", ""), int((d.get("oraUltimoRilevamento") or 0) / 1000),
+                                  1 if d.get("provvedimento") == 1 else 0, i]
+        time.sleep(0.2)
+    json.dump(out, open(os.path.join(ARCH, "treni_live.json"), "w"), separators=(",", ":"), ensure_ascii=False)
+
+
 def main():
     fine = time.time() + DURATA * 60
     stato = json.load(open(PEND)) if os.path.exists(PEND) else {}  # tid -> [chiave, data, fineMin, dep, arr, visto]
@@ -186,6 +218,12 @@ def main():
                 elif ev(last).HasField("delay"):
                     s[4] = ev(last).delay
                 s[5] = int(time.time())
+        if time.time() - getattr(main, "treni_t", 0) > 110:
+            main.treni_t = time.time()
+            try:
+                treni_live(now)
+            except Exception as e:
+                print("treni:", e)
         vp = feed("vehicles")
         if vp:
             # corse fatte davvero: quelle che una vettura sta trasmettendo con la sua posizione

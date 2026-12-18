@@ -9,6 +9,7 @@ import { store, loadLineStops, tripInfo } from './data.js';
 import { loadBlocks, blocksNow, runsOf, rimessaRun, isColl, tabName, vehiclesByBlock, rimNow, affidOf, loadDay, todayISO } from './rientri.js';
 import { scooterOption, loadScooters } from './monopattini.js';
 import { passaggi as passaggiRiservate } from './riservate.js';
+import { ritardoFL } from './treni.js';
 
 let C = null;
 export function initExtra(ctx) { C = ctx; }
@@ -426,10 +427,12 @@ async function rete(from, to, out) {
     if (F) corse.push({ nome: t[3], tipo: 'bus', ev: F.map((f) => [key(f.n, f.p), f.t]) });
   }
   for (const [rete, nome] of [[tren, 'trenino Roma-Viterbo'], [fl, 'treno FL1']]) {
-    for (const c of (rete.giorni || {})[giorno] || []) {
-      const ev = c.filter(([n]) => rete.stazioni[n]).map(([n, h]) => [key(`stazione ${n}`, rete.stazioni[n]), mins(h)]);
-      if (ev.length >= 2 && ev[ev.length - 1][1] >= now && ev[0][1] <= now + 150) corse.push({ nome, tipo: 'treno', ev });
-    }
+    ((rete.giorni || {})[giorno] || []).forEach((c, ci) => {
+      // treni FL1 di oggi: aggiungo il ritardo vero, se c'è
+      const r = rete === fl && LIVE ? ritardoFL(ci) || 0 : 0;
+      const ev = c.filter(([n]) => rete.stazioni[n]).map(([n, h]) => [key(`stazione ${n}`, rete.stazioni[n]), mins(h) + r]);
+      if (ev.length >= 2 && ev[ev.length - 1][1] >= now && ev[0][1] <= now + 150) corse.push({ nome: r ? `${nome} (ritardo ${r}')` : nome, tipo: 'treno', ev });
+    });
   }
   // collegamenti a piedi tra fermate vicine (griglia di ~400 m)
   const grid = new Map(), cell = (p) => `${Math.floor(p[0] / 0.005)},${Math.floor(p[1] / 0.004)}`;
