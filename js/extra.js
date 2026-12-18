@@ -229,11 +229,13 @@ async function trenino(from, to, out) {
       if (!best || tb < best.tb) best = { ta, tb, dir: c[c.length - 1][0] };
     }
     if (!best) continue;
-    res.push({ type: 'trenino', arr: at(best.tb + b.g), start: now,
+    res.push({ type: 'trenino', arr: at(best.tb + b.g), start: now, reachMin: a.r.min, treno: `${best.dir}@${best.tb}-${b.n}`,
       title: `🚆 ${a.r.how === 'monopattino' ? 'Monopattino + ' : ''}trenino da ${a.n} a ${b.n}`,
       steps: [`${a.r.txt} fino alla stazione ${a.n}`, `treno delle ${fmt(best.ta)} verso ${best.dir}`, `scendi a ${b.n} alle ${fmt(best.tb)}`, ...(b.g > 1 ? [`${b.g} min a piedi fino a destinazione`] : [])],
       note: 'ferrovia Roma-Viterbo: orari ufficiali Cotral (programmati)', pts: [from, a.p, b.p, to] });
   }
-  res.sort((x, y) => x.arr - y.arr);
-  out.push(...res.slice(0, 2));
+  // a parità di arrivo, meno monopattino (es. Monte Antenne, quasi tutto ciclabile) e niente doppioni dello stesso treno
+  res.sort((x, y) => x.arr - y.arr || x.reachMin - y.reachMin);
+  const visti = new Set();
+  out.push(...res.filter((r) => !visti.has(r.treno) && visti.add(r.treno)).slice(0, 2));
 }
