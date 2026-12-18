@@ -54,7 +54,7 @@ export async function extraOptions(from, to, when = null) {
   LIVE = Math.abs(T0 - Date.now()) < 20 * 60_000;
   DAY = isoOf(T0) === todayISO() ? { blocks: blocksNow(), rimessa: rimNow() } : await loadDay(isoOf(T0));
   const out = [];
-  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out)]);
+  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out), trenino(from, to, out)]);
   return out.filter((x) => !(when && when.arriveBy) || x.arr <= target).sort((a, b) => a.arr - b.arr);
 }
 let DAY = null;
@@ -195,4 +195,45 @@ async function riservate(from, to, out) {
   res.sort((a, b) => a.arr - b.arr);
   const seen = new Set();
   out.push(...res.filter((o) => !seen.has(o.ris.id) && seen.add(o.ris.id)).slice(0, 3));
+}
+
+// ---------- 4) trenino Roma-Viterbo (Flaminio-Montebello) con orari ufficiali, anche col monopattino ----------
+// Es. dai capolinea di Monte Sacro (Rossellini, Pugliese, Val d'Aosta, Nuovo Salario…) in monopattino fino a
+// Monte Antenne (quasi tutto ciclabile), poi trenino fino a Grotta Rossa (200 m dalla rimessa). E il contrario.
+let tren = null;
+async function trenino(from, to, out) {
+  if (!tren) { try { tren = await (await fetch('data/trenino.json', { cache: 'no-cache' })).json(); } catch (e) { tren = { stazioni: {}, giorni: {} }; } }
+  const corse = tren.giorni[isoOf(T0)] || [];
+  if (!corse.length) return;
+  const now = nowMin(), S = tren.stazioni;
+  const res = [];
+  // stazioni di salita raggiungibili e di discesa vicine alla meta (a piedi entro ~15 min)
+  const sali = [], scendi = [];
+  for (const [n, p] of Object.entries(S)) {
+    const r = await reach(from, p);
+    if (r) sali.push({ n, p, r });
+    const g = walkMin(dist(p, to));
+    if (g <= 15) scendi.push({ n, p, g });
+  }
+  if (!sali.length || !scendi.length) return;
+  for (const a of sali) for (const b of scendi) {
+    if (a.n === b.n) continue;
+    const pronto = now + a.r.min + 1;
+    // primo treno che tocca prima a e poi b, in partenza da a dopo che ci sono arrivato
+    let best = null;
+    for (const c of corse) {
+      const ia = c.findIndex((x) => x[0] === a.n), ib = c.findIndex((x) => x[0] === b.n);
+      if (ia < 0 || ib <= ia) continue;
+      const ta = mins(c[ia][1]), tb = mins(c[ib][1]);
+      if (ta < pronto || ta > now + 180) continue;
+      if (!best || tb < best.tb) best = { ta, tb, dir: c[c.length - 1][0] };
+    }
+    if (!best) continue;
+    res.push({ type: 'trenino', arr: at(best.tb + b.g), start: now,
+      title: `🚆 ${a.r.how === 'monopattino' ? 'Monopattino + ' : ''}trenino da ${a.n} a ${b.n}`,
+      steps: [`${a.r.txt} fino alla stazione ${a.n}`, `treno delle ${fmt(best.ta)} verso ${best.dir}`, `scendi a ${b.n} alle ${fmt(best.tb)}`, ...(b.g > 1 ? [`${b.g} min a piedi fino a destinazione`] : [])],
+      note: 'ferrovia Roma-Viterbo: orari ufficiali Cotral (programmati)', pts: [from, a.p, b.p, to] });
+  }
+  res.sort((x, y) => x.arr - y.arr);
+  out.push(...res.slice(0, 2));
 }

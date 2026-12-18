@@ -70,8 +70,11 @@ function dist(a, b) {
 // Monopattino "qualsiasi operatore" (Lime, Dott, Bird…): in centro se ne trova quasi sempre uno a 2-3 minuti a piedi.
 // Lime e Dott non pubblicano le posizioni, quindi lo stimo così entro ~7 km da piazza Venezia.
 const CENTRO = [12.4823, 41.8962];
+// zona Monte Sacro / Talenti / Nuovo Salario (a est della Salaria): lì i Lime sono tanti, e ci sono ciclabili
+// fino a Monte Antenne e al trenino
+const MONTESACRO = [12.5352, 41.9357];
 function generico(from, to) {
-  if (dist(from, CENTRO) > 7000) return null;
+  if (dist(from, CENTRO) > 7000 && dist(from, MONTESACRO) > 4500) return null;
   const ride = dist(from, to) * 1.35;
   if (ride > 10000 || ride < 400) return null;
   const walkMin = 3, rideMin = Math.ceil(ride / 250) + 2;
