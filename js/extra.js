@@ -56,6 +56,7 @@ export async function extraOptions(from, to, when = null) {
   T0 = when && when.arriveBy ? new Date(target.getTime() - 150 * 60_000) : target;
   LIVE = Math.abs(T0 - Date.now()) < 20 * 60_000;
   DAY = isoOf(T0) === todayISO() ? { blocks: blocksNow(), rimessa: rimNow() } : await loadDay(isoOf(T0));
+  DAY.iso = isoOf(T0);
   const out = [];
   await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out), trenino(from, to, out), busCombo(from, to, out)]);
   return out.filter((x) => !(when && when.arriveBy) || x.arr <= target).sort((a, b) => a.arr - b.arr);
@@ -321,3 +322,51 @@ async function busCombo(from, to, out) {
   const ok = res.filter(Boolean).sort((a, b) => a.arr - b.arr || a.reachMin - b.reachMin);
   out.push(...ok.slice(0, 3));
 }
+
+// ---------- per il viaggio guidato: conviene salire su questa vettura che sta arrivando? ----------
+// v = vettura in giro (con tripId), pos = dove sono, to = meta. Ritorna null o
+// { stop, tStop, arr (Date), how } se salendo su v alla fermata davanti a me arrivo prima.
+export async function valutaVettura(v, pos, to, ritardo = 0) {
+  T0 = new Date(); LIVE = true;
+  if (!v.tripId) return null;
+  await Promise.all([loadLineStops(), caricaTreni()]);
+  indexStops();
+  if (!DAY || isoOf(T0) !== DAY.iso) DAY = { blocks: blocksNow(), rimessa: rimNow(), iso: isoOf(T0) };
+  // ritrovo la corsa negli orari di oggi
+  let t = null;
+  for (const T of Object.values(DAY.blocks || {})) { const x = T.find((y) => y[0] === v.tripId); if (x) { t = x; break; } }
+  if (!t) return null;
+  const F = fermateCorsa(t);
+  if (!F) return null;
+  const now = nowMin(), d = ritardo || 0;
+  // dov'è adesso la vettura lungo la corsa (fermata più vicina)
+  let iv = 0, bd = 1e9;
+  F.forEach((f, i) => { const x = dist(f.p, [v.lng, v.lat]); if (x < bd) { bd = x; iv = i; } });
+  // fermata davanti alla vettura raggiungibile da me a piedi prima che passi
+  let best = null;
+  for (let k = iv; k < F.length; k++) {
+    const w = piedi(pos, F[k].p);
+    if (w > 6) continue;
+    const tPass = F[k].t + d;
+    if (tPass < now + w) continue;
+    // da lì: scendo vicino alla meta, oppure vicino a una stazione e prendo il trenino
+    for (let j = k + 1; j < F.length; j++) {
+      const g = piedi(F[j].p, to);
+      if (g <= 12) { const arr = F[j].t + d + g; if (!best || arr < best.arrM) best = { arrM: arr, k, j, how: `scendi a ${F[j].n}${g > 1 ? ` e ${g} min a piedi` : ''}` }; }
+      for (const [n, sp] of Object.entries(tren.stazioni || {})) {
+        const w2 = piedi(F[j].p, sp);
+        if (w2 > 8) continue;
+        for (const [n2, sp2] of Object.entries(tren.stazioni || {})) {
+          const g2 = piedi(sp2, to);
+          if (n2 === n || g2 > 12) continue;
+          const tr = primoTreno(n, n2, F[j].t + d + w2 + 1);
+          if (tr && (!best || tr.tb + g2 < best.arrM)) best = { arrM: tr.tb + g2, k, j, how: `scendi a ${F[j].n}, trenino delle ${fmt(tr.ta)} da ${n} a ${n2}` };
+        }
+      }
+    }
+    if (best) break;   // la prima fermata utile davanti a me
+  }
+  if (!best) return null;
+  return { linea: t[3], stop: F[best.k].n, stopP: F[best.k].p, tStop: fmt(F[best.k].t + d), minStop: Math.round(F[best.k].t + d - now), arr: at(best.arrM), how: best.how };
+}
+export { piedi as minutiAPiedi };

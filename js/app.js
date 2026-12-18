@@ -11,6 +11,7 @@ import { initStorico, openStorico } from './storico.js';
 import { initFoto, openFoto } from './foto.js';
 import { initMonopattini, toggleScooters, scooterState, scooterOption } from './monopattini.js';
 import { initExtra, extraOptions } from './extra.js';
+import { initViaggio, startViaggio } from './viaggio.js';
 import { initRiservate, toggleRiservate, openCorsa as openRiservata } from './riservate.js';
 import { initPreferiti, openPreferiti, openTurno, favBtn } from './preferiti.js';
 import { initRientri, ghostInfo, loadBlocks as loadBlocksR, openRientri, onVehicles as rientriUpdate, tabellaText, openTabella, blockOf, tripsOf as tripsOfR, nameKey as nameKeyR, tabName as tabNameR } from './rientri.js';
@@ -1289,6 +1290,7 @@ function renderPlanList() {
   const d = w ? w.time : new Date();
   const local = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const title = `<h2>${esc(state.to.name)}</h2><p class="sub">da ${esc(state.from.name)}</p>
+    <button class="btn" id="guidami" style="margin:6px 0">🧭 Guidami fin lì (avvisi se conviene cambiare)</button>
     <form id="whenForm" class="when-form">
       <select id="whenMode"><option value="now"${!w ? ' selected' : ''}>Parti adesso</option><option value="dep"${w && !w.arriveBy ? ' selected' : ''}>Parti alle</option><option value="arr"${w && w.arriveBy ? ' selected' : ''}>Arriva entro</option></select>
       <input id="whenTime" type="datetime-local" value="${local}"${!w ? ' disabled' : ''}>
@@ -1384,6 +1386,14 @@ function showExtra(x) {
 }
 
 function bindWhen() {
+  const gb = document.getElementById('guidami');
+  if (gb) gb.onclick = () => {
+    // parto seguendo la soluzione che arriva prima tra quelle in elenco
+    const all = [...(state.itins || []).map((it) => ({ title: it.legs.filter((l) => l.tripId).map((l) => l.displayName || l.routeShortName).join(' › ') || 'a piedi',
+      arr: new Date(it.endTime), steps: it.legs.map((l) => (l.tripId ? `${l.displayName || l.routeShortName} da ${l.from.name} a ${l.to.name}` : `a piedi fino a ${l.to.name}`)) })),
+    ...(state.extra || [])].sort((a, b) => a.arr - b.arr);
+    startViaggio(state.to, all[0] || null);
+  };
   const f = document.getElementById('whenForm');
   if (!f) return;
   const mode = document.getElementById('whenMode'), t = document.getElementById('whenTime');
@@ -1701,6 +1711,7 @@ initRientri({ openFoto, favBtn, state, openSheet, toast, badge, colorOf, vehicle
   delayOf: (v) => { const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || a.byVehicle.get(v.id.slice(1))); return x ? x.delay : null; } });
 initFoto({ openSheet, toast });
 initMonopattini({ map, toast });
+initViaggio({ api, state, openSheet, closeSheet, toast, showPoint, delayOf: (v) => { const a = state.atac; const x = a && ((v.tripId && a.byTrip.get(v.tripId)) || a.byVehicle.get(String(v.id).slice(1))); return x ? x.delay : null; } });
 initRiservate({ map, openSheet, fitTo: (p) => fitTo(p) });
 $('risChip').onclick = async () => { hideSuggest(); $('risChip').classList.toggle('on', await toggleRiservate()); };
 $('scooterChip').classList.toggle('on', scooterState.on);
