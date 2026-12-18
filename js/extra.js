@@ -58,7 +58,7 @@ export async function extraOptions(from, to, when = null) {
   DAY = isoOf(T0) === todayISO() ? { blocks: blocksNow(), rimessa: rimNow() } : await loadDay(isoOf(T0));
   DAY.iso = isoOf(T0);
   const out = [];
-  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out), trenino(from, to, out), busCombo(from, to, out)]);
+  await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out), trenino(from, to, out), busCombo(from, to, out), rete(from, to, out)]);
   return out.filter((x) => !(when && when.arriveBy) || x.arr <= target).sort((a, b) => a.arr - b.arr);
 }
 let DAY = null;
@@ -370,3 +370,124 @@ export async function valutaVettura(v, pos, to, ritardo = 0) {
   return { linea: t[3], stop: F[best.k].n, stopP: F[best.k].p, tStop: fmt(F[best.k].t + d), minStop: Math.round(F[best.k].t + d - now), arr: at(best.arrM), how: best.how };
 }
 export { piedi as minutiAPiedi };
+
+// ---------- 6) COMBINAZIONI LIBERE: fino a 3 cambi tra bus ATAC, trenino Roma-Viterbo e treni FL1 ----------
+// Es. Nuovo Salario -> FL1 fino a Settebagni -> 039 fino a Saxa Rubra -> trenino o 334/32 fino alla rimessa.
+// Ricerca "a giri" (RAPTOR): al giro 1 un mezzo, al giro 2 un cambio, ecc.; tra un mezzo e l'altro si cammina
+// (fino a ~6 minuti). Si parte a piedi o in monopattino. Orari ATAC alle fermate intermedie stimati.
+let fl = null;
+async function caricaFL() {
+  if (!fl) { try { fl = await (await fetch('data/treni_fl.json', { cache: 'no-cache' })).json(); } catch (e) { fl = { stazioni: {}, giorni: {} }; } }
+  return fl;
+}
+const fermateCache = new Map();
+function fermateCorsaVeloce(t) {
+  const ti = tripInfo(t[0]);
+  if (!ti) return null;
+  const k = `${ti.routeId}|${ti.dir}`;
+  let base = fermateCache.get(k);
+  if (base === undefined) {
+    const d = (store.linestops[ti.routeId] || []).find((x) => x.d === ti.dir);
+    if (!d || d.s.length < 2) base = null;
+    else {
+      const cum = [0];
+      for (let i = 1; i < d.s.length; i++) cum.push(cum[i - 1] + dist(d.s[i - 1], d.s[i]));
+      const tot = cum[cum.length - 1] || 1;
+      base = d.s.map((s, i) => ({ n: s[2], p: [s[0], s[1]], f: cum[i] / tot }));
+    }
+    fermateCache.set(k, base);
+  }
+  if (!base) return null;
+  const t0 = mins(t[1]), dur = mins(t[2]) - t0;
+  return base.map((b) => ({ n: b.n, p: b.p, t: t0 + dur * b.f }));
+}
+function accessoVeloce(from, p) {
+  const w = piedi(from, p);
+  if (w <= 12) return { min: w, txt: `${w} min a piedi` };
+  // monopattino (stima, qualsiasi operatore) dove se ne trovano
+  const d = dist(from, p);
+  if (d > 4500 || (dist(from, [12.4823, 41.8962]) > 7000 && dist(from, [12.5352, 41.9357]) > 6500)) return null;
+  const m = 3 + Math.ceil((d * 1.35) / 250) + 2;
+  return m < w ? { min: m, txt: `${m} min in monopattino` } : null;
+}
+async function rete(from, to, out) {
+  await Promise.all([caricaTreni(), caricaFL()]);
+  const now = nowMin(), giorno = isoOf(T0);
+  const stops = new Map();   // chiave -> { n, p }
+  const key = (n, p) => { const k = `${n}|${p[0].toFixed(4)}|${p[1].toFixed(4)}`; if (!stops.has(k)) stops.set(k, { n, p }); return k; };
+  const corse = [];
+  for (const T of Object.values(DAY.blocks || {})) for (const t of T) {
+    if (isColl(t[3])) continue;
+    const s0 = mins(t[1]), s1 = mins(t[2]);
+    if (s1 < now || s0 > now + 150) continue;
+    const F = fermateCorsaVeloce(t);
+    if (F) corse.push({ nome: t[3], tipo: 'bus', ev: F.map((f) => [key(f.n, f.p), f.t]) });
+  }
+  for (const [rete, nome] of [[tren, 'trenino Roma-Viterbo'], [fl, 'treno FL1']]) {
+    for (const c of (rete.giorni || {})[giorno] || []) {
+      const ev = c.filter(([n]) => rete.stazioni[n]).map(([n, h]) => [key(`stazione ${n}`, rete.stazioni[n]), mins(h)]);
+      if (ev.length >= 2 && ev[ev.length - 1][1] >= now && ev[0][1] <= now + 150) corse.push({ nome, tipo: 'treno', ev });
+    }
+  }
+  // collegamenti a piedi tra fermate vicine (griglia di ~400 m)
+  const grid = new Map(), cell = (p) => `${Math.floor(p[0] / 0.005)},${Math.floor(p[1] / 0.004)}`;
+  for (const [k, s] of stops) { const c = cell(s.p); (grid.get(c) || grid.set(c, []).get(c)).push(k); }
+  const vicini = (k) => {
+    const s = stops.get(k), [cx, cy] = cell(s.p).split(',').map(Number), res = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const k2 of grid.get(`${cx + dx},${cy + dy}`) || []) {
+      if (k2 === k) continue;
+      const w = piedi(s.p, stops.get(k2).p);
+      if (w <= 6) res.push([k2, w]);
+    }
+    return res;
+  };
+  // partenza
+  let arr = new Map(), par = [new Map()];
+  for (const [k, s] of stops) { const a = accessoVeloce(from, s.p); if (a) { arr.set(k, now + a.min); par[0].set(k, { tipo: 'inizio', txt: a.txt }); } }
+  const giri = [arr];
+  for (let g = 1; g <= 4; g++) {
+    const prev = giri[g - 1], cur = new Map(prev), P = new Map();
+    for (const c of corse) {
+      let sali = -1;
+      for (let i = 0; i < c.ev.length; i++) {
+        const [k, t] = c.ev[i];
+        if (sali >= 0 && t < (cur.get(k) ?? Infinity)) { cur.set(k, t); P.set(k, { tipo: 'mezzo', c, i: sali, j: i }); }
+        if (sali < 0 && t >= now && (prev.get(k) ?? Infinity) <= t - 1) sali = i;
+      }
+    }
+    // a piedi dopo essere scesi
+    for (const k of [...P.keys()]) for (const [k2, w] of vicini(k)) {
+      const t = cur.get(k) + w;
+      if (t < (cur.get(k2) ?? Infinity)) { cur.set(k2, t); P.set(k2, { tipo: 'piedi', da: k, w }); }
+    }
+    giri.push(cur); par.push(P);
+  }
+  // arrivo: miglior fermata + a piedi fino alla meta
+  let best = null;
+  for (let g = 1; g < giri.length; g++) for (const [k, t] of giri[g]) {
+    if (!par[g].has(k)) continue;
+    const w = piedi(stops.get(k).p, to);
+    if (w > 12) continue;
+    if (!best || t + w < best.a - 0.5) best = { a: t + w, g, k, w };
+  }
+  if (!best) return;
+  // ricostruisco il viaggio
+  const passi = [], pts = [to];
+  let g = best.g, k = best.k, mezzi = 0;
+  if (best.w > 1) passi.unshift(`${best.w} min a piedi fino a destinazione`);
+  while (g > 0) {
+    const p = par[g].get(k);
+    if (!p) { g--; continue; }
+    if (p.tipo === 'piedi') { passi.unshift(`${p.w} min a piedi fino a ${stops.get(k).n}`); k = p.da; continue; }
+    const a = p.c.ev[p.i], b = p.c.ev[p.j];
+    passi.unshift(`${p.c.tipo === 'bus' ? 'linea ' : ''}${p.c.nome} da ${stops.get(a[0]).n} alle ${fmt(a[1])} a ${stops.get(b[0]).n} alle ${fmt(b[1])}${p.c.tipo === 'bus' ? ' (orari stimati)' : ''}`);
+    pts.unshift(stops.get(b[0]).p, stops.get(a[0]).p);
+    mezzi++; k = a[0]; g--;
+  }
+  const ini = par[0].get(k);
+  if (ini) passi.unshift(`${ini.txt} fino a ${stops.get(k).n}`);
+  pts.unshift(from);
+  if (mezzi < 2) return;   // con un solo mezzo ci pensano già le altre ricerche
+  out.push({ type: 'combinazione', arr: at(best.a), start: now, title: `🧩 Combinazione con ${mezzi} mezzi`, steps: passi,
+    note: 'calcolata dall\'app con bus ATAC, trenino Roma-Viterbo e treni FL1 (orari programmati)', pts });
+}

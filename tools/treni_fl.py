@@ -26,12 +26,30 @@ def get(url, js=True):
 
 
 def codice(nome):
-    txt = get(f"{VT}/autocompletaStazione/{urllib.parse.quote(nome)}", js=False)
-    for riga in txt.splitlines():
-        n, c = riga.split("|")
-        if n.strip().upper() == nome:
-            return c.strip()
-    return txt.splitlines()[0].split("|")[1].strip() if txt.strip() else None
+    # provo il nome intero e poi l'ultima parola (es. "SALARIO"), tenendo la riga che contiene tutte le parole
+    parole = nome.replace("'", " ").split()
+    for q in (nome, parole[-1]):
+        txt = get(f"{VT}/autocompletaStazione/{urllib.parse.quote(q)}", js=False)
+        for riga in txt.splitlines():
+            if "|" not in riga:
+                continue
+            n, c = riga.split("|")
+            nn = n.upper().replace("'", " ")
+            if all(w in nn for w in parole if w != "ROMA"):
+                return c.strip()
+    return None
+
+
+def coord_vt(cod):
+    """coordinate dalla scheda della stazione su ViaggiaTreno"""
+    try:
+        reg = get(f"{VT}/regione/{cod}", js=False).strip()
+        d = get(f"{VT}/dettaglioStazione/{cod}/{reg}")
+        if d.get("lat") and d.get("lon"):
+            return [round(float(d["lon"]), 6), round(float(d["lat"]), 6)]
+    except Exception as e:
+        print("dettaglio", cod, e)
+    return None
 
 
 def coord(q):
@@ -50,7 +68,7 @@ def main():
             codici[nome] = codice(vt)
         except Exception as e:
             print("codice", nome, e)
-        staz[nome] = coord(osm)
+        staz[nome] = (coord_vt(codici[nome]) if codici.get(nome) else None) or coord(osm)
     print("stazioni:", codici, staz)
     giorni = {}
     oggi = datetime.now(ROME).replace(minute=0, second=0, microsecond=0)
