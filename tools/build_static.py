@@ -348,11 +348,14 @@ def main():
 
     def make_blocks(svcs):
         bl = defaultdict(list)
+        make_blocks.altre = []  # corse senza tabella (es. linee Roma TPL): servono al calcolo dei percorsi
         for tid, t in btrips.items():
             if t.get("service_id") not in svcs or tid not in first_stop:
                 continue
             key = t.get("block_id") or (tid.rsplit("-", 1)[0] if "#" in tid and "-" in tid else "")
             if not key:
+                f, l = first_stop[tid], last_stop.get(tid, (0, "", ""))
+                make_blocks.altre.append([tid, hm(f[2]), hm(l[2]), routes[t["route_id"]]["n"], nice(stop_names.get(f[1], "")), nice(stop_names.get(l[1], ""))])
                 continue
             f, l = first_stop[tid], last_stop.get(tid, (0, "", ""))
             bl[key].append([tid, hm(f[2]), hm(l[2]), routes[t["route_id"]]["n"], nice(stop_names.get(f[1], "")),
@@ -474,7 +477,7 @@ def main():
             log("Tabelle di oggi:", len(bl))
             dump("blocks.json", slim(bl))
             dump("rimessa.json", rim)
-        dump(f"giorni/{d.isoformat()}.json", {"blocks": slim(bl), "rimessa": rim})
+        dump(f"giorni/{d.isoformat()}.json", {"blocks": slim(bl), "rimessa": rim, "altre": make_blocks.altre})
         index.append(d.isoformat())
     dump("giorni/indice.json", index)
     dump("meta.json", {

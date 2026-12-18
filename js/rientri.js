@@ -19,12 +19,13 @@ const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStor
 export const isColl = (line) => /^[A-Z]\d{2}$/.test(String(line || ''));
 const DEPOT_NAMES = { G: 'Grottarossa', M: 'Magliana', P: 'Portonaccio', T: 'Tor Vergata', A: 'Prenestina' };
 
+let altreOggi = [];
 let blocks = null, depotPlace = {}, lineDepot = {}, names = {}, rim = null, veri = {}, affid = null, regole = null;
 const dayCache = {}; // 'AAAA-MM-GG' -> { blocks, rimessa }
 let dayIndex = null;
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 async function loadDay(date) {
-  if (!date || date === todayISO()) return { blocks, rimessa: rim, today: true };
+  if (!date || date === todayISO()) return { blocks, rimessa: rim, altre: altreOggi, today: true };
   if (!dayCache[date]) {
     try { dayCache[date] = await (await fetch(`data/giorni/${date}.json`, { cache: 'no-cache' })).json(); } catch (e) { dayCache[date] = { blocks: {}, rimessa: null }; }
   }
@@ -78,7 +79,7 @@ export async function loadBlocks() {
   // GitHub fa girare l'aggiornamento (a volte a metà mattina): fino ad allora conterrebbe quelle di ieri.
   let oggi = null;
   try { oggi = await (await fetch(`data/giorni/${todayISO()}.json`, { cache: 'no-cache' })).json(); } catch (e) { oggi = null; }
-  if (oggi && oggi.blocks && Object.keys(oggi.blocks).length) blocks = oggi.blocks;
+  if (oggi && oggi.blocks && Object.keys(oggi.blocks).length) { blocks = oggi.blocks; altreOggi = oggi.altre || []; }
   else { try { blocks = await (await fetch('data/blocks.json', { cache: 'no-cache' })).json(); } catch (e) { blocks = {}; } }
   try { names = await (await fetch('data/tabelle.json', { cache: 'no-cache' })).json(); } catch (e) { names = {}; }
   try { rim = await (await fetch('data/rimessa.json', { cache: 'no-cache' })).json(); } catch (e) { rim = null; }

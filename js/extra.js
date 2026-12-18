@@ -21,7 +21,7 @@ const dist = (a, b) => {
 const walkMin = (m) => Math.ceil((m * 1.3) / 80);   // strade ~1,3 volte la linea d'aria, 80 m al minuto
 // stazione Grotta Rossa e rimessa Grottarossa sono collegate (parcheggio auto davanti alla stazione): 2 minuti
 const GROTTAROSSA_STAZ = [12.490633, 41.965452];
-const piedi = (a, b) => (dist(a, GROTTAROSSA_STAZ) < 150 && dist(b, GROTTAROSSA_STAZ) < 600) || (dist(b, GROTTAROSSA_STAZ) < 150 && dist(a, GROTTAROSSA_STAZ) < 600) ? 2 : walkMin(dist(a, b));
+const piedi = (a, b) => (dist(a, GROTTAROSSA_STAZ) < 350 && dist(b, GROTTAROSSA_STAZ) < 600) || (dist(b, GROTTAROSSA_STAZ) < 350 && dist(a, GROTTAROSSA_STAZ) < 600) ? 2 : walkMin(dist(a, b));
 const mins = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
 // "adesso" del calcolo: l'ora scelta (o adesso). Per un orario futuro niente dati in diretta: orari e andamento tipico.
 let T0 = new Date(), LIVE = true;
@@ -55,7 +55,8 @@ export async function extraOptions(from, to, when = null) {
   // "arriva entro": cerco partendo fino a 2 ore e mezza prima e tengo quelli che arrivano in tempo
   T0 = when && when.arriveBy ? new Date(target.getTime() - 150 * 60_000) : target;
   LIVE = Math.abs(T0 - Date.now()) < 20 * 60_000;
-  DAY = isoOf(T0) === todayISO() ? { blocks: blocksNow(), rimessa: rimNow() } : await loadDay(isoOf(T0));
+  DAY = await loadDay(isoOf(T0)).catch(() => null);
+  if (!DAY || !DAY.blocks || !Object.keys(DAY.blocks).length) DAY = { blocks: blocksNow(), rimessa: rimNow() };
   DAY.iso = isoOf(T0);
   const out = [];
   await Promise.allSettled([depotRides(from, to, out), scooterPlusTransit(from, to, out), riservate(from, to, out), trenino(from, to, out), busCombo(from, to, out), rete(from, to, out)]);
@@ -279,18 +280,19 @@ async function busCombo(from, to, out) {
   const staz = Object.entries(tren.stazioni || {});
   const res = [];
   const visti = new Set();
-  for (const T of Object.values(B)) for (const t of T) {
+  for (const T of [...Object.values(B), DAY.altre || []]) for (const t of T) {
     if (isColl(t[3])) continue;
     const st = mins(t[1]);
     if (st < now || st > now + 50) continue;
     const cap = places[t[4]];
-    if (!cap || dist(from, cap) > 4500) continue;
+    if (!cap || dist(from, cap) > 4500 || piedi(cap, to) <= 12) continue;
     const r = await reach(from, cap);
     if (!r || now + r.min > st - 1) continue;
     const F = fermateCorsa(t);
     if (!F) continue;
     for (let k = 1; k < F.length; k++) {
       const f = F[k];
+      if (f.n === t[4]) continue;
       // a) scendo vicino alla meta
       const g = piedi(f.p, to);
       if (g <= 12) res.push(opt(t, r, cap, f, null, f.t + g, g));
@@ -416,7 +418,7 @@ async function rete(from, to, out) {
   const stops = new Map();   // chiave -> { n, p }
   const key = (n, p) => { const k = `${n}|${p[0].toFixed(4)}|${p[1].toFixed(4)}`; if (!stops.has(k)) stops.set(k, { n, p }); return k; };
   const corse = [];
-  for (const T of Object.values(DAY.blocks || {})) for (const t of T) {
+  for (const T of [...Object.values(DAY.blocks || {}), DAY.altre || []]) for (const t of T) {
     if (isColl(t[3])) continue;
     const s0 = mins(t[1]), s1 = mins(t[2]);
     if (s1 < now || s0 > now + 150) continue;
@@ -452,7 +454,7 @@ async function rete(from, to, out) {
       for (let i = 0; i < c.ev.length; i++) {
         const [k, t] = c.ev[i];
         if (sali >= 0 && t < (cur.get(k) ?? Infinity)) { cur.set(k, t); P.set(k, { tipo: 'mezzo', c, i: sali, j: i }); }
-        if (sali < 0 && t >= now && (prev.get(k) ?? Infinity) <= t - 1) sali = i;
+        if (sali < 0 && t >= now && (prev.get(k) ?? Infinity) <= t - (g > 1 ? 2 : 1)) sali = i;
       }
     }
     // a piedi dopo essere scesi
@@ -468,7 +470,9 @@ async function rete(from, to, out) {
     if (!par[g].has(k)) continue;
     const w = piedi(stops.get(k).p, to);
     if (w > 12) continue;
-    if (!best || t + w < best.a - 0.5) best = { a: t + w, g, k, w };
+    // ogni cambio "costa" 4 minuti: una combinazione con più mezzi vince solo se fa davvero risparmiare
+    const pen = t + w + 4 * (g - 1);
+    if (!best || pen < best.pen) best = { a: t + w, pen, g, k, w };
   }
   if (!best) return;
   // ricostruisco il viaggio
