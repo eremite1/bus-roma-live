@@ -1,6 +1,10 @@
-"""Treni regionali FL1 (Trenitalia) nelle stazioni di Roma nord-est, oggi e domani, da ViaggiaTreno
-(il sistema pubblico di Trenitalia). Scrive data/treni_fl.json con la stessa forma di data/trenino.json:
-{ "stazioni": {nome: [lon, lat]}, "giorni": {"AAAA-MM-GG": [[ [stazione, "HH:MM"], ... ], ...]} }"""
+"""Treni regionali FL1 (Trenitalia), oggi e domani, da ViaggiaTreno (sistema pubblico di Trenitalia).
+1) dalle partenze di Roma Tiburtina (ci passano tutti gli FL1) prendo i treni regionali;
+2) per ognuno leggo tutte le fermate con gli orari (da Fiumicino/Fiera di Roma fino a Fara Sabina-Passo Corese,
+   Piana Bella, Orte…) e le coordinate delle stazioni.
+Scrive data/treni_fl.json:
+{ "stazioni": {nome: [lon, lat]}, "giorni": {"AAAA-MM-GG": [[ [stazione, "HH:MM"], ... ], ...]},
+  "treni": {"AAAA-MM-GG": [[codOrigine, numero, msPartenza, indice nella lista corse], ...]} }"""
 import json, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -8,16 +12,11 @@ from zoneinfo import ZoneInfo
 ROME = ZoneInfo("Europe/Rome")
 VT = "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
 UA = {"User-Agent": "Mozilla/5.0 (CarlettiBus orari FL1)"}
-# nome che mostriamo -> nome per la ricerca su ViaggiaTreno e su OpenStreetMap
-STAZ = {
-    "Tiburtina": ("ROMA TIBURTINA", "Stazione di Roma Tiburtina"),
-    "Nomentana": ("ROMA NOMENTANA", "Stazione di Roma Nomentana"),
-    "Val d'Ala": ("ROMA VAL D'ALA", "Stazione di Roma Val d'Ala"),
-    "Nuovo Salario": ("ROMA NUOVO SALARIO", "Stazione di Roma Nuovo Salario"),
-    "Fidene": ("FIDENE", "Stazione di Fidene"),
-    "Settebagni": ("SETTEBAGNI", "Stazione di Settebagni"),
-    "Monterotondo": ("MONTEROTONDO-MENTANA", "Stazione di Monterotondo-Mentana"),
-}
+TIBURTINA = "S08217"
+# stazioni che identificano la FL1 (nomi ViaggiaTreno)
+FL1 = {"FIDENE", "SETTEBAGNI", "ROMA NOMENTANA", "ROMA NUOVO SALARIO", "ROMA VAL D'ALA", "MONTEROTONDO-MENTANA",
+       "PIANA BELLA DI MONTELIBRETTI", "FARA SABINA-MONTELIBRETTI", "ROMA TRASTEVERE", "FIERA DI ROMA", "FIUMICINO AEROPORTO",
+       "PARCO LEONARDO", "ROMA OSTIENSE", "ROMA TUSCOLANA", "ROMA VILLA BONELLI", "ROMA MAGLIANA", "MURATELLA", "PONTE GALERIA"}
 
 
 def get(url, js=True):
@@ -25,85 +24,77 @@ def get(url, js=True):
     return json.loads(r) if js else r
 
 
-def codice(nome):
-    # provo il nome intero e poi l'ultima parola (es. "SALARIO"), tenendo la riga che contiene tutte le parole
-    parole = nome.replace("'", " ").split()
-    senza = [w for w in parole if w != "ROMA"]
-    prove = [nome, " ".join(senza), "ROMA " + senza[0], senza[0], nome.replace("'", " ")]
-    for q in prove:
-        txt = get(f"{VT}/autocompletaStazione/{urllib.parse.quote(q)}", js=False)
-        for riga in txt.splitlines():
-            if "|" not in riga:
-                continue
-            n, c = riga.split("|")
-            nn = n.upper().replace("'", " ")
-            if all(w in nn.split() for w in senza):
-                return c.strip()
-    return None
+def nice(n):
+    n = n.title().replace("Roma ", "").replace("'A", "'a").replace("-", " - ")
+    return {"Fara Sabina - Montelibretti": "Fara Sabina (Passo Corese)", "Piana Bella Di Montelibretti": "Piana Bella",
+            "Monterotondo - Mentana": "Monterotondo"}.get(n, n)
 
 
-def coord_vt(cod):
-    """coordinate dalla scheda della stazione su ViaggiaTreno"""
+coord_cache = {}
+def coord(cod):
+    if cod in coord_cache:
+        return coord_cache[cod]
+    ll = None
     try:
         reg = get(f"{VT}/regione/{cod}", js=False).strip()
         d = get(f"{VT}/dettaglioStazione/{cod}/{reg}")
         if d.get("lat") and d.get("lon"):
-            return [round(float(d["lon"]), 6), round(float(d["lat"]), 6)]
+            ll = [round(float(d["lon"]), 6), round(float(d["lat"]), 6)]
+            if not (11.5 < ll[0] < 13.5 and 41.5 < ll[1] < 42.8):
+                ll = None
     except Exception as e:
-        print("dettaglio", cod, e)
-    return None
-
-
-def coord(q):
-    try:
-        r = get("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q=" + urllib.parse.quote(q))
-        time.sleep(1.2)
-        return [round(float(r[0]["lon"]), 6), round(float(r[0]["lat"]), 6)] if r else None
-    except Exception:
-        return None
+        print("coordinate", cod, e)
+    coord_cache[cod] = ll
+    return ll
 
 
 def main():
-    staz, codici = {}, {}
-    for nome, (vt, osm) in STAZ.items():
-        try:
-            codici[nome] = codice(vt)
-        except Exception as e:
-            print("codice", nome, e)
-        ll = (coord_vt(codici[nome]) if codici.get(nome) else None) or coord(osm)
-        # solo coordinate nel Lazio (scarto omonimi altrove)
-        staz[nome] = ll if ll and 11.8 < ll[0] < 13.2 and 41.5 < ll[1] < 42.4 else None
-    print("stazioni:", codici, staz)
-    giorni = {}
-    oggi = datetime.now(ROME).replace(minute=0, second=0, microsecond=0)
+    staz, giorni, treni = {}, {}, {}
+    oggi = datetime.now(ROME).date()
     for g in range(2):
-        giorno = (oggi + timedelta(days=g)).date()
-        treni = {}  # numero treno -> {stazione: orario}
-        for nome, cod in codici.items():
-            if not cod:
+        giorno = oggi + timedelta(days=g)
+        visti = {}
+        for h in range(4, 24):
+            t = datetime(giorno.year, giorno.month, giorno.day, h, 0, tzinfo=ROME)
+            ds = t.strftime("%a %b %d %Y %H:%M:%S GMT%z")
+            try:
+                lst = get(f"{VT}/partenze/{TIBURTINA}/{urllib.parse.quote(ds)}")
+            except Exception:
                 continue
-            for h in range(4, 24):
-                t = datetime(giorno.year, giorno.month, giorno.day, h, 0, tzinfo=ROME)
-                ds = t.strftime("%a %b %d %Y %H:%M:%S GMT+0100")
-                try:
-                    lst = get(f"{VT}/partenze/{cod}/{urllib.parse.quote(ds)}")
-                except Exception:
+            for x in lst or []:
+                if str(x.get("categoria", "")).upper().startswith("REG") and x.get("numeroTreno"):
+                    visti[x["numeroTreno"]] = (x.get("codOrigine"), x.get("dataPartenzaTreno"))
+            time.sleep(0.3)
+        corse, ids = [], []
+        for num, (orig, ms) in visti.items():
+            try:
+                a = get(f"{VT}/andamentoTreno/{orig}/{num}/{ms}")
+            except Exception:
+                continue
+            time.sleep(0.25)
+            ferm = a.get("fermate") or []
+            nomi = {f.get("stazione", "").upper() for f in ferm}
+            if len(nomi & FL1) < 2:
+                continue
+            c = []
+            for f in ferm:
+                p = f.get("programmata") or f.get("partenza_teorica") or f.get("arrivo_teorico")
+                if not p:
                     continue
-                for x in lst or []:
-                    if not x.get("orarioPartenza"):
-                        continue
-                    hm = datetime.fromtimestamp(x["orarioPartenza"] / 1000, ROME).strftime("%H:%M")
-                    treni.setdefault(str(x.get("numeroTreno")), {})[nome] = hm
-                time.sleep(0.3)
-        corse = []
-        for num, fermate in treni.items():
-            if len(fermate) >= 2:
-                corse.append(sorted([[s, t] for s, t in fermate.items()], key=lambda x: x[1]))
-        corse.sort(key=lambda c: c[0][1])
+                n = nice(f.get("stazione", ""))
+                if n not in staz:
+                    ll = coord(f.get("id"))
+                    if ll:
+                        staz[n] = ll
+                c.append([n, datetime.fromtimestamp(p / 1000, ROME).strftime("%H:%M")])
+            if len(c) >= 2:
+                ids.append([orig, num, ms, len(corse)])
+                corse.append(c)
         giorni[giorno.isoformat()] = corse
-        print(giorno, "corse con almeno 2 stazioni:", len(corse))
-    json.dump({"stazioni": {k: v for k, v in staz.items() if v}, "giorni": giorni},
-              open("data/treni_fl.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        treni[giorno.isoformat()] = ids
+        print(giorno, "treni FL1:", len(corse))
+    json.dump({"stazioni": staz, "giorni": giorni, "treni": treni}, open("data/treni_fl.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    print("stazioni:", sorted(staz))
 
 
 if __name__ == "__main__":
