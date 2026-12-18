@@ -90,9 +90,16 @@ async function aggiorna() {
   ensure();
   C.map.getSource('treni').setData({ type: 'FeatureCollection', features: posizioni() });
 }
+// parto appena la mappa è pronta; se non lo è ancora riprovo ogni 2 secondi (l'evento 'load' può essere già passato)
 function start() {
-  const go = () => { aggiorna(); clearInterval(timer); timer = setInterval(aggiorna, 60_000); };
-  if (C.map.isStyleLoaded()) go(); else C.map.once('load', go);
+  let partito = false;
+  const go = async () => {
+    if (partito) return;
+    try { await aggiorna(); } catch (e) { setTimeout(go, 2000); return; }
+    partito = true;
+    clearInterval(timer); timer = setInterval(() => aggiorna().catch(() => {}), 60_000);
+  };
+  go();
 }
 
 function apri(i) {

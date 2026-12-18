@@ -15,7 +15,8 @@ export function initMonopattini(ctx) {
     map.addLayer({ id: 'scooter', type: 'circle', source: 'scooter', minzoom: 12.5,
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.5, 2.5, 16, 6], 'circle-color': '#10B981', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
   };
-  if (map.isStyleLoaded()) add(); else map.once('load', add);
+  const prova = () => { try { add(); } catch (e) { setTimeout(prova, 2000); } };
+  prova();
   if (scooterState.on) start();
 }
 
