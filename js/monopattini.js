@@ -74,7 +74,7 @@ const CENTRO = [12.4823, 41.8962];
 // fino a Monte Antenne e al trenino
 const MONTESACRO = [12.5352, 41.9357];
 function generico(from, to) {
-  if (dist(from, CENTRO) > 7000 && dist(from, MONTESACRO) > 4500) return null;
+  if (dist(from, CENTRO) > 7000 && dist(from, MONTESACRO) > 6500) return null;   // da Monte Sacro fino a Porta di Roma, Bufalotta, Val d'Aosta…
   const ride = dist(from, to) * 1.35;
   if (ride > 10000 || ride < 400) return null;
   const walkMin = 3, rideMin = Math.ceil(ride / 250) + 2;
