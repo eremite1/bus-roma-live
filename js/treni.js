@@ -54,7 +54,7 @@ function posizioni() {
     const p = [a.p[0] + (b.p[0] - a.p[0]) * f, a.p[1] + (b.p[1] - a.p[1]) * f];
     const verso = c[c.length - 1][0];
     feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: p },
-      properties: { i, live: !!L, lab: `FL1 → ${verso}${L && L.rit != null ? (L.rit > 0 ? ` +${L.rit}'` : ' in orario') : ' (orario)'}` } });
+      properties: { i, live: !!L, lab: `🚆 → ${verso}${L && L.rit != null ? (L.rit > 0 ? ` +${L.rit}'` : ' in orario') : ' (orario)'}` } });
   });
   return feats;
 }
@@ -75,7 +75,7 @@ function apri(i) {
   if (!c) return;
   const L = liveDi(i), r = L && L.rit != null ? L.rit : null;
   const hm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`;
-  C.openSheet(`<h2><span class="badge" style="background:${COL}">FL1</span> ${esc(c[0][0])} → ${esc(c[c.length - 1][0])}</h2>
+  C.openSheet(`<h2><span class="badge" style="background:${COL}">Treno</span> ${esc(c[0][0])} → ${esc(c[c.length - 1][0])}</h2>
     <p class="sub">${L ? `Treno ${esc(L.num)} · ${L.sopp ? 'SOPPRESSO' : r > 0 ? `ritardo ${r} min` : 'in orario'}${L.ult ? ` · ultima stazione ${esc(L.ult)}` : ''}` : 'Dati dal vivo non disponibili: orario programmato'}</p>
     <ol class="timeline" style="--c:${COL}">${c.map(([n, h]) => `<li><b>${esc(h)}</b>${r ? ` <span class="late">${hm(mins(h) + r)}</span>` : ''} ${esc(n)}</li>`).join('')}</ol>
     <p class="muted">Orari Trenitalia; ritardo e ultima stazione da ViaggiaTreno, aggiornati ogni pochi minuti. La posizione sulla mappa è stimata.</p>`, { type: 'treno', i });

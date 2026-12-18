@@ -25,7 +25,7 @@ def get(url, js=True):
 
 
 def nice(n):
-    n = n.title().replace("Roma ", "").replace("'A", "'a").replace("-", " - ")
+    n = n.title().replace("Roma ", "").replace("'A", "'a").replace("-", " - ").replace(" Ll", "")
     return {"Fara Sabina - Montelibretti": "Fara Sabina (Passo Corese)", "Piana Bella Di Montelibretti": "Piana Bella",
             "Monterotondo - Mentana": "Monterotondo"}.get(n, n)
 

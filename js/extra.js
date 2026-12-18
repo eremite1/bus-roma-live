@@ -426,7 +426,7 @@ async function rete(from, to, out) {
     const F = fermateCorsaVeloce(t);
     if (F) corse.push({ nome: t[3], tipo: 'bus', ev: F.map((f) => [key(f.n, f.p), f.t]) });
   }
-  for (const [rete, nome] of [[tren, 'trenino Roma-Viterbo'], [fl, 'treno FL1']]) {
+  for (const [rete, nome] of [[tren, 'trenino Roma-Viterbo'], [fl, 'treno regionale']]) {
     ((rete.giorni || {})[giorno] || []).forEach((c, ci) => {
       // treni FL1 di oggi: aggiungo il ritardo vero, se c'è
       const r = rete === fl && LIVE ? ritardoFL(ci) || 0 : 0;
