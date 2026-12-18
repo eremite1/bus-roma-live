@@ -107,6 +107,7 @@ const map = new maplibregl.Map({
   pitchWithRotate: false,
   attributionControl: false,
 });
+window.__map = map;   // per i controlli
 // rotazione con due dita; "nord fisso" la blocca col nord in alto (scelta ricordata)
 let northLocked = false;
 try { northLocked = localStorage.getItem('nordFisso') === '1'; } catch (e) {}

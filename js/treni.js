@@ -43,8 +43,8 @@ function ensure() {
   map.on('click', 'treni', (e) => { const p = e.features[0].properties; if (p.rv) apriStazione(p.prossima); else apri(+p.i); });
   // stazioni di trenino e treni regionali: tocca per le prossime partenze
   map.addSource('stazioni-treno', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  map.addLayer({ id: 'stazioni-treno', type: 'circle', source: 'stazioni-treno', minzoom: 11,
-    paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': 3 } });
+  map.addLayer({ id: 'stazioni-treno', type: 'circle', source: 'stazioni-treno', minzoom: 10,
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 15, 7], 'circle-color': '#fff', 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': 3 } });
   map.addLayer({ id: 'stazioni-treno-lab', type: 'symbol', source: 'stazioni-treno', minzoom: 13,
     layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' },
     paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
