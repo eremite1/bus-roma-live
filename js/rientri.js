@@ -23,6 +23,7 @@ let altreOggi = [];
 let blocks = null, depotPlace = {}, lineDepot = {}, names = {}, rim = null, veri = {}, affid = null, regole = null;
 const dayCache = {}; // 'AAAA-MM-GG' -> { blocks, rimessa }
 let dayIndex = null;
+let loadedDay = null; // giorno a cui si riferiscono le tabelle caricate (l'app può restare aperta dopo mezzanotte)
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 async function loadDay(date) {
   if (!date || date === todayISO()) return { blocks, rimessa: rim, altre: altreOggi, today: true };
@@ -74,7 +75,8 @@ const margine = (f) => (f <= 0.5 ? 0 : f < 2 ? 3 : 5);
 const tildeH = (f) => (f >= 2 ? '<span class="approx">≈</span>' : '');
 const DEPOT_STOPS = new Set();
 export async function loadBlocks() {
-  if (blocks) return blocks;
+  if (blocks && loadedDay === todayISO()) return blocks;
+  blocks = null; loadedDay = todayISO();
   // le tabelle di OGGI: il file del giorno (preparato già la notte prima). blocks.json si aggiorna solo quando
   // GitHub fa girare l'aggiornamento (a volte a metà mattina): fino ad allora conterrebbe quelle di ieri.
   let oggi = null;
