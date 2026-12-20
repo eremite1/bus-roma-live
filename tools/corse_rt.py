@@ -151,6 +151,81 @@ def salva_uscite(usc, now):
     usc["nuove"] = []
 
 
+def fine_servizio(tid):
+    """Se la corsa tid è l'ultima in linea prima del rientro: (tabella, deposito, linea, capolinea, minuto di fine)."""
+    if tid not in POS:
+        return None
+    b, i = POS[tid]
+    trips = BLOCKS[b]
+    t = trips[i]
+    if is_coll(t[3]):
+        return None
+    if i + 1 < len(trips) and not is_coll(trips[i + 1][3]) and mins(trips[i + 1][1]) - mins(t[2]) < 120:
+        return None  # dopo c'è altro servizio
+    D = None
+    for x in trips:
+        if is_coll(x[3]):
+            D = x[3][0]; break
+    D = D or (RIM.get("lineaDeposito") or {}).get(t[3])
+    if not D or D not in (RIM.get("depositi") or {}):
+        return None
+    return b, D, t[3], t[5], mins(t[2])
+
+
+def traccia_rientri(vp, now, rie):
+    """Strada vera dal capolinea alla rimessa: le vetture che hanno finito il servizio e ancora trasmettono
+    vengono seguite finché arrivano in deposito (così si vede se un 913 fa la Camilluccia o Cortina d'Ampezzo)."""
+    dep = RIM.get("depositi") or {}
+    ora = time.time()
+    for e in vp.entity:
+        if not e.HasField("vehicle"):
+            continue
+        v = e.vehicle
+        vid = v.vehicle.id or e.id
+        p = [round(v.position.longitude, 5), round(v.position.latitude, 5)]
+        ts = int(v.timestamp or ora)
+        tid = v.trip.trip_id
+        f = fine_servizio(tid) if tid else None
+        nowm = now.hour * 60 + now.minute
+        if f and f[4] >= 1440 and now.hour < 4:
+            nowm += 1440
+        if f and nowm <= f[4] + 1:
+            rie["ultima"][vid] = list(f) + [ora]  # sta facendo l'ultima corsa: la ricordo
+            rie["tracce"].pop(vid, None)
+            continue
+        if f and vid not in rie["ultima"]:
+            rie["ultima"][vid] = list(f) + [ora]  # trasmette ancora l'ultima corsa ma è già finita: è il rientro
+        if not f and tid and tid in POS and not is_coll(BLOCKS[POS[tid][0]][POS[tid][1]][3]):
+            rie["ultima"].pop(vid, None); rie["tracce"].pop(vid, None)  # ha ripreso servizio
+            continue
+        u = rie["ultima"].get(vid)
+        if not u or ora - u[5] > 100 * 60:
+            continue
+        b, D, linea, cap, fine, _ = u
+        tr = rie["tracce"].setdefault(vid, [])
+        if not tr or tr[-1][:2] != p:
+            tr.append(p + [now.hour * 60 + now.minute])
+        if dist_m(p, dep[D]) < 350:
+            if len(tr) >= 3:
+                rie["nuove"].append({"l": linea, "da": cap, "D": D, "b": b, "v": v.vehicle.label or vid,
+                                     "fine": fine, "arr": now.hour * 60 + now.minute, "pts": tr})
+            rie["ultima"].pop(vid, None); rie["tracce"].pop(vid, None)
+    for k in [k for k, x in rie["ultima"].items() if ora - x[5] > 100 * 60]:
+        rie["ultima"].pop(k, None); rie["tracce"].pop(k, None)
+
+
+def salva_rientri(rie, now):
+    if not rie["nuove"]:
+        return
+    p = os.path.join(ARCH, "percorsi_rientro", now.strftime("%Y-%m-%d") + ".json")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    old = json.load(open(p)) if os.path.exists(p) else []
+    old += rie["nuove"]
+    json.dump(old, open(p, "w"), separators=(",", ":"), ensure_ascii=False)
+    print("percorsi di rientro registrati:", len(rie["nuove"]))
+    rie["nuove"] = []
+
+
 VT = "http://www.viaggiatreno.it/infomobilita/resteasy/viaggiatreno"
 
 
@@ -189,6 +264,7 @@ def main():
     tab, tab_t = carica_tabelle(), time.time()
     ultimo_salva = time.time()
     usc = {"vicino": {}, "nuove": []}
+    rie = {"ultima": {}, "tracce": {}, "nuove": []}
     viste = {}
     while time.time() < fine:
         now = datetime.now(ROME)
@@ -238,6 +314,10 @@ def main():
                 traccia_uscite(vp, now, usc)
             except Exception as e:
                 print("uscite:", e)
+            try:
+                traccia_rientri(vp, now, rie)
+            except Exception as e:
+                print("rientri:", e)
         if vp and time.time() - ultimo_salva > 540:
             line_of = lambda trip_id, route_id: (tab.get(trip_id, ("",))[0].split("@")[0] or route_id or None)
             traccia_spenti(ARCH, vp, line_of, now)
@@ -261,6 +341,7 @@ def main():
             os.makedirs(os.path.dirname(PEND), exist_ok=True)
             json.dump(stato, open(PEND, "w"), separators=(",", ":"))
             salva_uscite(usc, now)
+            salva_rientri(rie, now)
             for d, rec in viste.items():
                 p = os.path.join(ARCH, "corse", d, "viste.json")
                 os.makedirs(os.path.dirname(p), exist_ok=True)

@@ -85,6 +85,49 @@ function liveInfo(b) {
 const affTxt = (a) => (a ? ` · fatto ${a[0]} volte su ${a[1]} nei giorni scorsi (${Math.round((a[0] / a[1]) * 100)}%)` : '');
 
 // ---------- 1) passaggi con gli autobus che vanno o vengono dal deposito ----------
+// STRADE DI RIENTRO: da dove passa un bus che dal capolinea torna in rimessa senza collegamento.
+// Due fonti: le strade viste davvero col GPS (percorsi_rientro.json, con quante volte) e gli instradamenti ATAC.
+let strade = null;
+async function caricaStrade() {
+  if (strade) return strade;
+  const get = async (f) => { try { return await (await fetch(f, { cache: 'no-cache' })).json(); } catch (e) { return []; } };
+  const [gps, pdf] = await Promise.all([get('data/percorsi_rientro.json'), get('data/instradamenti.json')]);
+  strade = { gps: gps || [], pdf: pdf || [] };
+  return strade;
+}
+const stessaLinea = (a, b) => String(a).toUpperCase() === String(b).toUpperCase() || String(a).replace(/[A-Z]$/i, '') === String(b).replace(/[A-Z]$/i, '');
+function stradeDi(linea, cap, p) {
+  if (!strade) return [];
+  const g = strade.gps.filter((x) => stessaLinea(x.linea, linea) && (x.da === cap || dist(x.pts[0], p) < 800));
+  if (g.length) return g.map((x) => ({ pts: x.pts, quota: x.n / x.tot, n: x.n, tot: x.tot, src: 'gps' }));
+  return strade.pdf.filter((x) => stessaLinea(x.linea, linea) && dist(x.pts[0], p) < 1200).map((x) => ({ pts: x.pts, nomi: x.nomi, src: 'pdf' }));
+}
+// punto della strada più comodo da raggiungere a piedi prima che il bus ci passi
+function salitaLungoStrada(from, s, dep, arr, now, delay) {
+  const P = s.pts, cum = [0];
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + dist(P[i - 1], P[i]));
+  const tot = cum[cum.length - 1] || 1;
+  if (!(arr > dep)) arr = dep + tot / 400; // tempo di rientro sconosciuto: circa 24 km/h
+  let best = null;
+  for (let i = 0; i < P.length - 1; i++) {
+    const n = Math.max(1, Math.ceil(dist(P[i], P[i + 1]) / 80));
+    for (let k = 0; k < n; k++) {
+      const f = k / n, q = [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f];
+      const d = dist(from, q);
+      if (d > 1500 || (best && d >= best.d)) continue;
+      // quando passa: con il GPS ho i minuti veri dalla fine corsa, altrimenti in proporzione alla strada
+      const pass = s.src === 'gps' && P[i].length > 2
+        ? dep + P[i][2] + ((P[i + 1][2] ?? P[i][2]) - P[i][2]) * f
+        : dep + ((cum[i] + dist(P[i], q)) / tot) * (arr - dep);
+      const w = walkMin(d);
+      if (now + w > pass + delay - 1) continue;
+      const nome = s.nomi ? s.nomi[f < 0.5 ? i : i + 1] : null;
+      best = { d, q, pass, w, nome, i };
+    }
+  }
+  return best;
+}
+
 async function depotRides(from, to, out) {
   const rim0 = DAY.rimessa || rimNow();
   if (!rim0 || !rim0.depositi) return;
@@ -99,6 +142,7 @@ async function depotRides(from, to, out) {
   const toDep = near(to), fromDep = near(from);
   if (!toDep.length && !fromDep.length) return;
   const cand = [];
+  await caricaStrade();
   for (const [b, T] of Object.entries(B)) {
     for (const run of runsOf(T)) {
       const rr = rimessaRun(T, run, rim);
@@ -126,9 +170,27 @@ async function depotRides(from, to, out) {
   for (const c of cand) {
     const live = liveInfo(c.b);
     if (c.kind === 'rientro') {
-      const r = await reach(from, c.p);
-      if (!r || now + r.min > c.dep + live.delay - 1) continue;
       const fine = walkMin(dist(rim.depositi[c.D], to));
+      // il bus fa una strada fissa fino alla rimessa (senza collegamento): posso aspettarlo lungo la strada
+      const lungo = !c.run.after ? stradeDi(c.last[3], c.board, c.p) : [];
+      let mid = null;
+      for (const s of lungo) {
+        const m = salitaLungoStrada(from, s, c.dep, c.arrDepot, now, live.delay);
+        if (m && (!mid || m.d < mid.m.d)) mid = { m, s };
+      }
+      const r = await reach(from, c.p);
+      const okCap = r && now + r.min <= c.dep + live.delay - 1;
+      if (mid && (!okCap || mid.m.w < r.min) && dist(mid.m.q, c.p) > 300) {
+        const { m, s } = mid;
+        const dove = m.nome ? `verso ${m.nome}` : 'lungo la sua strada';
+        const quota = s.src === 'gps' ? ` · strada vista col GPS ${s.n} volte su ${s.tot}${s.quota < 0.7 ? ' (non sempre la fa)' : ''}` : ' · strada dagli instradamenti ATAC (fuori servizio, chiedi al collega di fermarsi)';
+        res.push({ type: 'deposito', kind: 'rientro', arr: at(c.arrDepot + live.delay + fine), start: now, c, live,
+          title: `🚌 Passaggio in rimessa con la ${tabName(c.b)} (lungo la strada)`,
+          steps: [`${m.w} min a piedi ${dove}`, `la ${tabName(c.b)} finisce a ${c.board} alle ${fmt(c.dep + live.delay)} e passa di lì verso le ${fmt(m.pass + live.delay)} tornando in rimessa`, `arriva in rimessa verso le ${fmt(c.arrDepot + live.delay)}`, ...(fine > 1 ? [`${fine} min a piedi fino a destinazione`] : [])],
+          note: live.txt + quota + affTxt(affidOf('r', c.last)), pts: [from, m.q, ...s.pts.slice(m.i + 1).map((x) => [x[0], x[1]]), to] });
+        continue;
+      }
+      if (!okCap) continue;
       res.push({ type: 'deposito', kind: 'rientro', arr: at(c.arrDepot + live.delay + fine), start: now, c, live,
         title: `🚌 Passaggio in rimessa con la ${tabName(c.b)}`,
         steps: [`${r.txt} fino a ${c.board}`, `parte da lì verso le ${fmt(c.dep + live.delay)} (fine servizio${c.rr.inF ? ', rientro stimato' : ''}) e arriva in rimessa verso le ${fmt(c.arrDepot + live.delay)}`, ...(fine > 1 ? [`${fine} min a piedi fino a destinazione`] : [])],
