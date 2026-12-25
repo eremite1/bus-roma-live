@@ -48,13 +48,14 @@ const liveVehicles = () => [...C.state.shown.values()].map((s) => s.v);
 const findBlock = (f) => {
   const bl = blocksNow();
   if (f.key) for (const [b, trips] of Object.entries(bl)) if (nameKey(trips) === f.key) return b;
-  return bl[f.b] ? f.b : '';
+  return f.key ? '' : bl[f.b] ? f.b : ''; // il codice da solo cambia significato da un giorno all'altro
 };
 
 let timer = null;
 export async function openPreferiti() {
   C.openSheet('<div id="pfView"><div class="spinner">Carico i preferiti…</div></div>', { type: 'preferiti' }, { tall: true });
   await loadBlocks();
+  dayBlocks = null; // i preferiti sono sempre di oggi (non del giorno scelto nella ricerca turno)
   C.refreshAtac && C.refreshAtac();
   renderPref();
   clearInterval(timer);
@@ -260,7 +261,7 @@ function renderTabella(el, q, m) {
     </div>`;
   }).join('');
   el.querySelectorAll('[data-tuveh]').forEach((x) => x.onclick = () => { const v = vb.get(x.dataset.tuveh); if (v) { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); } });
-  el.querySelectorAll('[data-tutab]').forEach((x) => x.onclick = () => openTabella(x.dataset.tutab));
+  el.querySelectorAll('[data-tutab]').forEach((x) => x.onclick = () => openTabella(x.dataset.tutab, null, q.date));
 }
 
 async function renderTurno(q) {
@@ -307,5 +308,5 @@ async function renderTurno(q) {
       </div>`;
     }).join('') + '<p class="muted">Calcolato sugli orari ATAC di oggi. La vettura compare appena la tabella è in servizio col GPS acceso.</p>';
   el.querySelectorAll('[data-tuveh]').forEach((b) => b.onclick = () => { const v = vb.get(b.dataset.tuveh); if (v) { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); } });
-  el.querySelectorAll('[data-tutab]').forEach((b) => b.onclick = () => openTabella(b.dataset.tutab, b.dataset.trip));
+  el.querySelectorAll('[data-tutab]').forEach((b) => b.onclick = () => openTabella(b.dataset.tutab, b.dataset.trip, q.date));
 }

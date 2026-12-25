@@ -374,9 +374,9 @@ async function render() {
   document.getElementById('rnDate').onchange = (e) => { view = { ...view, date: e.target.value }; store('rientriVista2', view); render(); };
   el.querySelectorAll('li[data-b]').forEach((li) => {
     li.onclick = (e) => {
-      if (e.target.closest('[data-tab-open]')) { openTabella(li.dataset.b); return; }
+      if (e.target.closest('[data-tab-open]')) { openTabella(li.dataset.b, null, view.date); return; }
       const v = li.dataset.v && C.vehicleById(li.dataset.v);
-      if (v) { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); } else openTabella(li.dataset.b);
+      if (v) { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); } else openTabella(li.dataset.b, null, view.date);
     };
   });
   el.querySelectorAll('li[data-ghost]').forEach((li) => {
@@ -393,11 +393,14 @@ export function affidOf(kind, t) {
   return a && a[1] >= 3 ? a : null;
 }
 export { loadDay, todayISO, tripsOf, rimessaRun as _rr };
-export async function openTabella(b, highlightTrip) {
+export async function openTabella(b, highlightTrip, date) {
   await loadBlocks();
-  const trips = tripsOf(b);
+  // i codici delle tabelle si ripetono in giorni diversi: se so di che giorno è, prendo quella di quel giorno
+  const altroGiorno = date && date !== todayISO();
+  if (altroGiorno) await loadDay(date);
+  const trips = altroGiorno ? (dayCache[date] && dayCache[date].blocks && dayCache[date].blocks[b]) || null : tripsOf(b);
   if (!trips) { C.toast && C.toast('Tabella non trovata nei dati di oggi'); return; }
-  const dayR = blocks[b] ? rim : (Object.values(dayCache).find((d) => d.blocks && d.blocks[b]) || {}).rimessa;
+  const dayR = altroGiorno ? dayCache[date].rimessa : blocks[b] ? rim : (Object.values(dayCache).find((d) => d.blocks && d.blocks[b]) || {}).rimessa;
   const v = vehiclesByBlock().get(b);
   const cur = highlightTrip || (v && v.tripId);
   const runs = runsOf(trips);
@@ -430,7 +433,7 @@ export async function openTabella(b, highlightTrip) {
           <span>Cap. And.: <b>${esc(up(capAnd))}</b></span><span>Cap. Rit.: <b>${esc(up(capRit))}</b></span>
           <span>Dep. appart.: <b>${esc(depotName(dep) || '—')}</b></span><span id="tbLastVeh">${v ? `Vettura: <b>${esc(v.vehicleNo)}</b>` : 'Ultima vettura: <b>—</b>'}</span>
           <span class="tb-big">Uscita: ${esc(h24(outT))}</span><span class="tb-big">Rientro: ${esc(h24(inT))}</span>
-          <span>Ore di guida in linea: <b>${Math.floor(totalMin / 60)}:${String(totalMin % 60).padStart(2, '0')}</b></span><span>Codice: <b>${esc(b.replace(/^0#/, ''))}</b></span>
+          <span>Ore di guida in linea: <b>${Math.floor(totalMin / 60)}:${String(totalMin % 60).padStart(2, '0')}</b></span><span>Codice: <b>${esc(b.replace(/^\d+#/, ''))}</b></span><span>Orario di: <b>${esc(altroGiorno ? new Date(date + 'T12:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'numeric' }) : 'oggi')}</b></span>
         </div>
       </div>
       <div class="tb-cols">${cells.join('')}</div>
