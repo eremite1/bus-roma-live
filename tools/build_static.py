@@ -374,15 +374,20 @@ def main():
         dy = (a[1] - b[1]) * 110.57
         return sqrt(dx * dx + dy * dy)
 
-    def rimessa(bl):
+    def rimessa(bl, rif=None):
         """Tempi deposito <-> capolinea per ogni deposito (lettera del collegamento):
-        dai collegamenti veri quando esistono, altrimenti stimati dalla distanza."""
+        dai collegamenti veri quando esistono, altrimenti stimati dalla distanza.
+        rif = tabelle di tutta la settimana: servono a sapere di che deposito è ogni linea e i tempi dei collegamenti
+        anche nei giorni con pochi collegamenti (es. Natale, quando quasi nessuna linea diurna ne ha)."""
         from statistics import median
+        tutte = dict(bl)
+        if rif:
+            tutte.update({"rif" + k: v for k, v in rif.items()})
         depot_stop = defaultdict(lambda: defaultdict(int))
         coll_min = defaultdict(list)  # (deposito, fermata) -> minuti
         speed = []
         line_dep = defaultdict(lambda: defaultdict(int))
-        for trips_ in bl.values():
+        for trips_ in tutte.values():
             for i, t in enumerate(trips_):
                 if not is_coll(t[3]):
                     continue
@@ -419,7 +424,7 @@ def main():
         base = min(known) if known else 1.0  # ora più scorrevole = 1
         fatt = [round((f or base) / base, 3) for f in fatt]
         fh = lambda m: fatt[(m // 60) % 24]
-        for trips_ in bl.values():
+        for trips_ in tutte.values():
             for t in trips_:
                 if not is_coll(t[3]):
                     continue
@@ -468,16 +473,24 @@ def main():
     for f_ in os.listdir(gdir):
         os.remove(os.path.join(gdir, f_))
     index = []
+    giorni = {}
     for d in week:
         bl = make_blocks(week_services[d])
-        if not bl:
+        if bl:
+            giorni[d] = (bl, make_blocks.altre)
+    rif = {}
+    for d, (bl, _) in giorni.items():
+        rif.update({f"{d.isoformat()}{k}": v for k, v in bl.items()})
+    for d in week:
+        if d not in giorni:
             continue
-        rim = rimessa(bl)
+        bl, altre = giorni[d]
+        rim = rimessa(bl, rif)
         if d == today:
             log("Tabelle di oggi:", len(bl))
             dump("blocks.json", slim(bl))
             dump("rimessa.json", rim)
-        dump(f"giorni/{d.isoformat()}.json", {"blocks": slim(bl), "rimessa": rim, "altre": make_blocks.altre})
+        dump(f"giorni/{d.isoformat()}.json", {"blocks": slim(bl), "rimessa": rim, "altre": altre})
         index.append(d.isoformat())
     dump("giorni/indice.json", index)
     dump("meta.json", {

@@ -1,4 +1,4 @@
-import { variantOfTrip, variantText } from './data.js';
+import { variantOfTrip, variantText, store as dstore, loadLineStops } from './data.js';
 // USCITE E RIENTRI IN DEPOSITO
 // Una "tabella" (turno macchina) è l'insieme delle corse che fa lo stesso bus nella giornata.
 // Ogni serie di corse di servizio (separata da collegamenti col deposito o da pause di oltre un'ora)
@@ -40,6 +40,21 @@ function tripsOf(b) {
 }
 // Orari di USCITA dalla rimessa e RIENTRO in rimessa di una serie di servizio.
 // f: 0 = vero (collegamento o fermata del deposito), 1 = dal tempo di un collegamento vicino, 2 = stima dalla distanza
+// posizione dei capolinea (dalle fermate delle linee), per stimare i tempi quando mancano nella tabella del giorno
+let posCap = null;
+function posDi(nome) {
+  if (!posCap && dstore.linestops) {
+    posCap = {};
+    for (const ds of Object.values(dstore.linestops)) for (const d of ds) for (const x of d.s) if (!posCap[x[2]]) posCap[x[2]] = [x[0], x[1]];
+  }
+  return posCap && posCap[nome];
+}
+function stimaDistanza(R, D, nome) {
+  const p = posDi(nome), q = R && R.depositi && R.depositi[D];
+  if (!p || !q) return null;
+  const km = Math.hypot((p[0] - q[0]) * 111.32 * Math.cos((p[1] * Math.PI) / 180), (p[1] - q[1]) * 110.57);
+  return km < 0.4 ? [0, 0] : [2 + km * ((R && R.minutiPerKm) || 3), 2];
+}
 export function rimessaRun(trips, run, R = rim) {
   const D = depotOf(trips, run);
   const F = (R && R.fattoreOra) || [];
@@ -48,6 +63,8 @@ export function rimessaRun(trips, run, R = rim) {
   const tab = { ...((R && R.tempi && R.tempi[D]) || {}) };
   // flag 0.5 = tempo vero (autista o almeno 5 uscite viste dal GPS): errore di ±2 minuti
   for (const [p, [m, h, n]] of Object.entries((veri && veri[D]) || {})) tab[p] = [m / fh(h), n == null || n >= 5 ? 0.5 : 1];
+  // capolinea che non compare nella tabella del giorno (giorni con pochi collegamenti): stima dalla distanza
+  for (const nome of [run.startPlace, run.endPlace]) if (nome && !tab[nome]) { const e = stimaDistanza(R, D, nome); if (e) tab[nome] = e; }
   // minuti a strade libere x fattore del traffico dell'ora (dagli orari ATAC)
   const dur = (e, at) => (e[1] === 0 ? 0 : Math.round(e[0] * fh(Math.floor(at / 60))));
   let out, outF, inn, inF;
@@ -86,6 +103,7 @@ export async function loadBlocks() {
   try { names = await (await fetch('data/tabelle.json', { cache: 'no-cache' })).json(); } catch (e) { names = {}; }
   try { rim = await (await fetch('data/rimessa.json', { cache: 'no-cache' })).json(); } catch (e) { rim = null; }
   if (oggi && oggi.rimessa) rim = oggi.rimessa;
+  loadLineStops().catch(() => null); // servono per stimare i tempi dei capolinea non in tabella
   try { veri = await (await fetch('data/tempi_veri.json', { cache: 'no-cache' })).json(); } catch (e) { veri = {}; }
   try { affid = await (await fetch('data/affidabilita.json', { cache: 'no-cache' })).json(); } catch (e) { affid = null; }
   try { regole = await (await fetch('data/regole_tabelle.json', { cache: 'no-cache' })).json(); } catch (e) { regole = null; }
@@ -115,7 +133,10 @@ export async function loadBlocks() {
     if (!Ls.length) continue;
     for (const t of trips) if (!isColl(t[3])) { votes[t[3]] = votes[t[3]] || {}; votes[t[3]][Ls[0]] = (votes[t[3]][Ls[0]] || 0) + 1; }
   }
+  lineDepot = {};
   for (const [line, v] of Object.entries(votes)) lineDepot[line] = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0];
+  // nei giorni con pochi collegamenti (festivi) le linee senza collegamento prendono il deposito dalla tabella della settimana
+  for (const [line, D] of Object.entries((rim && rim.lineaDeposito) || {})) if (!lineDepot[line]) lineDepot[line] = D;
   return blocks;
 }
 export const depotName = (L) => (L ? DEPOT_NAMES[L] || `deposito ${L}${depotPlace[L] ? ' (zona ' + depotPlace[L] + ')' : ''}` : '');
