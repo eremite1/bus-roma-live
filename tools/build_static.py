@@ -441,6 +441,12 @@ def main():
         out = {"depositi": {D: list(p) for D, p in dpos.items() if p}, "lineaDeposito": {}, "tempi": {}, "fattoreOra": fatt}
         for L, c in line_dep.items():
             out["lineaDeposito"][L] = max(c, key=c.get)
+        # linee che non hanno mai collegamenti (es. 32): il deposito dagli instradamenti ATAC verso Grottarossa
+        try:
+            for x in json.load(open(os.path.join(OUT, "instradamenti.json"))):
+                out["lineaDeposito"].setdefault(x["linea"], "G")
+        except Exception:
+            pass
         coll_pos = defaultdict(list)
         for (D, sid), v in coll_min.items():
             if stop_pos.get(sid):
