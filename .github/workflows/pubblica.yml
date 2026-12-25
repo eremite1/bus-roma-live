@@ -127,7 +127,7 @@ jobs:
             echo "Nessuna novità nei dati"
           else
             git commit -m "Dati ATAC aggiornati $(date -u +%Y-%m-%d)"
-            git pull --rebase
+            git pull --rebase -X theirs
             git push
           fi
 
