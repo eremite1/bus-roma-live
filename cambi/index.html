@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a1424">
+<meta name="robots" content="noindex">
+<title>Cambi turno</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona.svg">
+<link rel="apple-touch-icon" href="icona.svg">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3f1,#141112);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1d1a1a,#f1ecea);--mut:light-dark(#6d6563,#a59c9a);--line:light-dark(#e6dfdc,#352d2e);--red:#7a1424;--acc:light-dark(#7a1424,#e0798a);--ok:light-dark(#1f7a45,#5cc98a);--no:#d22b2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header{background:var(--red);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:2}
+header h1{margin:0;font-size:22px;line-height:1.1}
+#stato{font-size:13px;opacity:.85;margin-top:2px}
+main{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+.mese{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.mese b{font-size:18px;text-transform:capitalize}
+.mese button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .gs{font-size:12px;color:var(--mut);text-align:center;padding-bottom:2px}
+.g{position:relative;aspect-ratio:1/1.05;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:15px}
+.g.r{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:600}
+.g.oggi{outline:2px solid var(--acc);outline-offset:-2px}
+.g.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.g.pass{opacity:.45}
+.g i{font-style:normal;font-size:12px;font-weight:700;margin-top:2px;padding:0 6px;border-radius:9px;background:var(--ok);color:#fff}
+.g i.z{background:transparent;color:var(--mut);font-weight:400}
+.g.sel i{background:#fff;color:var(--red)}
+#giorno h2{font-size:20px;margin:18px 2px 4px;text-transform:capitalize}
+.info{font-size:14px;color:var(--mut);margin:0 2px 10px}
+.info b{color:var(--ink)}
+.t{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.t .riga{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.t .chi{font-weight:700;font-size:17px}
+.t .fonte{font-size:12px;color:var(--mut);white-space:nowrap}
+.t .turno{font-size:16px;margin-top:2px}
+.t .turno b{color:var(--acc)}
+.t .cerca{font-size:13px;color:var(--mut)}
+.t .nuovo{font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.az{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.az a,.az button{min-height:44px;flex:1 1 0;display:flex;align-items:center;justify-content:center;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 10px}
+.az a.wa{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.az a.fb{background:#1b5fc4;border-color:#1b5fc4;color:#fff}
+.az button.no{color:var(--no);border-color:color-mix(in srgb,var(--no) 45%,transparent)}
+.t.x{opacity:.6;position:relative}
+.t.x .chi{text-decoration:line-through}
+.t.x::after{content:"✕";position:absolute;right:12px;top:6px;font-size:34px;font-weight:800;color:var(--no);line-height:1}
+.t.x .fonte{visibility:hidden}
+.vuoto{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.sep{font-size:13px;color:var(--mut);margin:16px 2px 8px}
+#chiave{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>Cambi turno</h1><div id="stato">Carico…</div></header>
+<main>
+<div id="chiave">Questa pagina si apre la prima volta dal link che ti ha mandato Claude (contiene la chiave per leggere i turni). Aprilo una volta e poi la pagina se la ricorda.</div>
+<div class="mese"><button id="prima" aria-label="Mese prima">‹</button><b id="nomeMese"></b><button id="dopo" aria-label="Mese dopo">›</button></div>
+<div class="cal" id="cal"></div>
+<section id="giorno"></section>
+</main>
+<script>
+{
+const CANALE = "segr-cambi-c188548e0085";
+const NTFY = "https://ntfy.sh/" + CANALE;
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hh = m => m == null ? "?" : String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// chiave: arriva nel link (#...) la prima volta, poi resta nel telefono
+let chiaveTxt = location.hash.length > 20 ? location.hash.slice(1) : ls.get("chiave");
+if (location.hash.length > 20) { ls.set("chiave", chiaveTxt); history.replaceState(null, "", location.pathname); }
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const deb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), c => c.charCodeAt(0));
+let chiave = null;
+async function prendiChiave() { if (!chiave) chiave = await crypto.subtle.importKey("raw", deb64(chiaveTxt), "AES-GCM", false, ["encrypt", "decrypt"]); return chiave; }
+async function decifra(t) {
+  const [iv, c] = t.split(".");
+  const z = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deb64(iv) }, await prendiChiave(), deb64(c));
+  return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+}
+async function cifra(o) {
+  const z = new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return b64(iv) + "." + b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await prendiChiave(), z));
+}
+
+let dati = ls.get("dati");                 // ultimo elenco ricevuto dalla Segretaria
+let scelte = ls.get("scelte") || {};       // X rosse messe da qui: {id: {x, q}}
+const oggi = new Date();
+let mese = new Date(oggi.getFullYear(), oggi.getMonth(), 1);
+let sel = null;
+
+// la X messa qui vale subito; quando la Segretaria l'ha letta, il suo elenco la riporta gia'
+function xDi(t) { const s = scelte[t.id]; return s && s.q > (dati?.ora || 0) ? s.x : t.x; }
+
+async function aggiorna() {
+  if (!chiaveTxt) { $("chiave").style.display = "block"; $("stato").textContent = "Manca la chiave"; return; }
+  try {
+    const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" });
+    const msgs = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l));
+    for (const m of msgs) {
+      try {
+        if (m.title === "dati") { const d = await decifra(m.message); if (!dati || d.ora >= dati.ora) dati = d; }
+        else if (m.title === "scelta") { const s = await decifra(m.message); if (!scelte[s.id] || scelte[s.id].q < s.q) scelte[s.id] = { x: s.x, q: s.q }; }
+      } catch (e) {}
+    }
+    ls.set("dati", dati); ls.set("scelte", scelte);
+  } catch (e) { $("stato").textContent = "Senza rete: mostro l'ultimo elenco"; }
+  disegna();
+}
+
+function perGiorno() {
+  const g = {};
+  for (const t of (dati?.turni || [])) (g[t.d] = g[t.d] || []).push(t);
+  return g;
+}
+
+function disegna() {
+  if (dati) {
+    const a = new Date(dati.ora), min = Math.round((Date.now() - dati.ora) / 60000);
+    $("stato").textContent = `Aggiornato alle ${hh(a.getHours() * 60 + a.getMinutes())}` + (min > 75 ? ` · ${Math.round(min / 60)} ore fa: il PC è acceso?` : "");
+  } else if (chiaveTxt) $("stato").textContent = "In attesa del primo giro della Segretaria…";
+  const pg = perGiorno(), giorni = dati?.giorni || {};
+  if (!sel) sel = Object.keys(giorni).sort().find(d => d >= iso(oggi)) || iso(oggi);
+  $("nomeMese").textContent = mese.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+  const primo = (mese.getDay() + 6) % 7, nGiorni = new Date(mese.getFullYear(), mese.getMonth() + 1, 0).getDate();
+  let h = ["L", "M", "M", "G", "V", "S", "D"].map(x => `<div class="gs">${x}</div>`).join("") + "<div></div>".repeat(primo);
+  for (let n = 1; n <= nGiorni; n++) {
+    const d = iso(new Date(mese.getFullYear(), mese.getMonth(), n));
+    const lista = pg[d] || [], buoni = lista.filter(t => !xDi(t)).length, ricerca = giorni[d];
+    const cl = ["g", ricerca ? "r" : "", d === iso(oggi) ? "oggi" : "", d === sel ? "sel" : "", d < iso(oggi) ? "pass" : ""].join(" ");
+    h += `<button class="${cl}" data-d="${d}">${n}${ricerca ? `<i class="${buoni ? "" : "z"}">${buoni || "0"}</i>` : ""}</button>`;
+  }
+  $("cal").innerHTML = h;
+  disegnaGiorno(pg[sel] || [], giorni[sel]);
+}
+
+function scheda(t) {
+  const x = xDi(t), nuovo = !x && Date.now() - (t.p || 0) < 3 * 3600e3;
+  return `<div class="t${x ? " x" : ""}">
+    <div class="riga"><span class="chi">${esc(t.chi)}${nuovo ? '<span class="nuovo">NUOVO</span>' : ""}</span><span class="fonte">${t.s === "a" ? "📱 App" : "📘 Facebook"}</span></div>
+    <div class="turno">${t.li && t.li !== "turno" ? esc(t.li) + " · " : ""}${t.n ? "<b>nastro</b> · " : ""}${esc(t.da ? t.da + " " : "")}${hh(t.i)} → ${esc(t.a ? t.a + " " : "")}${hh(t.f)}</div>
+    ${t.c ? `<div class="cerca">Cerca: ${esc(t.c)}</div>` : ""}
+    <div class="az">
+      ${!x && t.t ? `<a class="wa" href="https://wa.me/39${esc(t.t)}">WhatsApp</a>` : ""}
+      ${!x && t.u ? `<a class="fb" href="${esc(t.u)}">Post</a>` : ""}
+      <button class="no" data-id="${esc(t.id)}" data-x="${x ? 0 : 1}">${x ? "Ripristina" : "✕ No"}</button>
+    </div></div>`;
+}
+
+function disegnaGiorno(lista, ricerca) {
+  const d = new Date(sel + "T12:00");
+  let h = `<h2>${d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</h2>`;
+  if (ricerca) h += `<p class="info">${ricerca.mio ? `Il tuo: <b>${esc(ricerca.mio)}</b><br>` : ""}Cerchi: ${esc((ricerca.cerco || []).join(" · ") || "—")}</p>`;
+  const buoni = lista.filter(t => !xDi(t)).sort((a, b) => (a.i ?? 0) - (b.i ?? 0)), no = lista.filter(t => xDi(t));
+  if (!ricerca) h += `<div class="vuoto">Per questo giorno non hai chiesto cambi.<br>Scrivilo a Claude in chat.</div>`;
+  else if (!buoni.length) h += `<div class="vuoto">Nessun turno compatibile per ora.<br>La Segretaria ricontrolla ogni mezz'ora.</div>`;
+  h += buoni.map(scheda).join("");
+  if (no.length) h += `<div class="sep">Hanno detto no (${no.length})</div>` + no.map(scheda).join("");
+  $("giorno").innerHTML = h;
+}
+
+$("cal").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { sel = b.dataset.d; disegna(); } });
+$("prima").addEventListener("click", () => { mese = new Date(mese.getFullYear(), mese.getMonth() - 1, 1); disegna(); });
+$("dopo").addEventListener("click", () => { mese = new Date(mese.getFullYear(), mese.getMonth() + 1, 1); disegna(); });
+$("giorno").addEventListener("click", async e => {
+  const b = e.target.closest("button.no"); if (!b) return;
+  const s = { id: b.dataset.id, x: +b.dataset.x, q: Date.now() };
+  scelte[s.id] = { x: s.x, q: s.q }; ls.set("scelte", scelte); disegna();
+  try { await fetch(NTFY, { method: "POST", headers: { "Title": "scelta" }, body: await cifra(s) }); }
+  catch (e) { $("stato").textContent = "Senza rete: la X la mando appena torna la connessione"; }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiorna(); });
+setInterval(() => { if (!document.hidden) aggiorna(); }, 120000);
+disegna();
+aggiorna();
+}
+</script>
+</body>
+</html>
