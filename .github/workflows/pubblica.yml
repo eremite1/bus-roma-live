@@ -146,6 +146,7 @@ jobs:
             sed -i -E "s#from '\./([^'?]+\.js)'#from './\1?v=$V'#g; s#import\('\./([^'?]+\.js)'\)#import('./\1?v=$V')#g" $D/js/*.js
           done
           [ -f favicon.svg ] && cp favicon.svg _site/ && cp favicon.svg _site/beta/ || true
+          [ -d cambi ] && cp -r cambi _site/ || true   # pagina-calendario dei cambi turno (dati cifrati, letti da ntfy)
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
