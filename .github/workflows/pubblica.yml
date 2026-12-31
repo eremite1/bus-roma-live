@@ -136,13 +136,15 @@ jobs:
           # BETA = ultimo codice (ramo main), in /beta/ ; PUBBLICA = ramo "stabile", nella pagina principale
           mkdir -p _site/beta
           cp -r index.html config.js css js data _site/beta/
+          [ -f gestione.html ] && cp gestione.html _site/beta/ || true   # sala operativa (pagina per computer)
           git fetch -q origin stabile && git worktree add -f stabile origin/stabile
           cp -r stabile/index.html stabile/config.js stabile/css stabile/js _site/
           cp -r data _site/
+          [ -f stabile/gestione.html ] && cp stabile/gestione.html _site/ || true
           for D in _site _site/beta; do
             V=$( [ "$D" = _site ] && git -C stabile rev-parse --short=8 HEAD || echo ${GITHUB_SHA::8} )
             # versione nei nomi dei file: telefoni e browser scaricano subito il codice nuovo
-            sed -i -E "s#(src|href)=\"(js|css)/([^\"?]+)\"#\1=\"\2/\3?v=$V\"#g" $D/index.html
+            sed -i -E "s#(src|href)=\"(js|css)/([^\"?]+)\"#\1=\"\2/\3?v=$V\"#g" $D/index.html $( [ -f $D/gestione.html ] && echo $D/gestione.html )
             sed -i -E "s#from '\./([^'?]+\.js)'#from './\1?v=$V'#g; s#import\('\./([^'?]+\.js)'\)#import('./\1?v=$V')#g" $D/js/*.js
           done
           [ -f favicon.svg ] && cp favicon.svg _site/ && cp favicon.svg _site/beta/ || true

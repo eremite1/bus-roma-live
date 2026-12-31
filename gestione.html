@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarlettiBus · Sala operativa</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/gestione.css">
+</head>
+<body>
+  <header class="go-top">
+    <div class="go-brand"><span class="go-logo">CB</span><div><b>CarlettiBus</b><small>Sala operativa</small></div></div>
+    <label>Giorno <select id="goDay"></select></label>
+    <label>Deposito <select id="goDep"><option value="G">Grottarossa</option><option value="">Tutti</option></select></label>
+    <div class="go-stats" id="goStats"></div>
+    <div class="go-clock"><b id="goClock">--:--</b><small id="goGps">GPS: in attesa</small></div>
+    <a class="go-link" href="./">Torna all'app</a>
+  </header>
+  <main class="go-main">
+    <aside class="go-lines">
+      <input id="goSearch" placeholder="Cerca linea, tabella (es. 337/4) o vettura…" autocomplete="off">
+      <div class="go-lhead"><span>Linea</span><span title="Tabelle del giorno">Tab.</span><span title="Vetture in servizio ora">In servizio</span><span title="Ritardo medio">Rit.</span></div>
+      <div id="goLines" class="go-scroll"></div>
+    </aside>
+    <section class="go-center">
+      <div class="go-panel go-tabs">
+        <div class="go-ptitle"><span id="goTitle">Scegli una linea a sinistra</span><span class="go-sub" id="goSubtitle"></span></div>
+        <div class="go-scroll"><table class="go-table"><thead><tr>
+          <th>Tabella</th><th>Codice</th><th>Uscita</th><th>Rientro</th><th>Vettura</th><th>Ritardo</th><th>Adesso</th><th>Prossima partenza</th>
+        </tr></thead><tbody id="goRows"></tbody></table></div>
+      </div>
+      <div class="go-bottom">
+        <div id="goMap" class="go-panel go-map"></div>
+        <div class="go-panel go-alerts"><div class="go-ptitle">Avvisi <span class="go-sub" id="goAlertN"></span></div><div id="goAlerts" class="go-scroll"></div></div>
+      </div>
+    </section>
+    <aside class="go-panel go-detail" id="goDetail"><div class="go-empty">Clicca una tabella per vedere tutte le corse.</div></aside>
+  </main>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="config.js"></script>
+  <script type="module" src="js/gestione.js"></script>
+</body>
+</html>

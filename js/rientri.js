@@ -178,8 +178,9 @@ export function nameKey(trips) {
   return `${r.firstLine}@${r.start}` + (f ? '>' + f[4] : '');
 }
 const plainKey = (k) => k.split('>')[0];
-export function tabName(b) {
-  const trips = tripsOf(b);
+export function tabName(b) { return tabNameT(tripsOf(b), b); }
+// come tabName, ma con le corse date (serve per i giorni diversi da oggi: i codici si ripetono)
+export function tabNameT(trips, b) {
   const k = trips && nameKey(trips);
   const n = k && (names[k] || names[plainKey(k)]);
   if (n) return n;
