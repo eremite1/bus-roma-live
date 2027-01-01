@@ -3,7 +3,7 @@
 import { GpsSource } from './vehicles.js';
 import { decodeTripUpdates } from './gtfsrt.js';
 import { loadRoutes, loadTrips } from './data.js';
-import { initRientri, loadBlocks, loadDay, todayISO, runsOf, rimessaRun, isColl, blockOf, tabNameT, depotName } from './rientri.js';
+import { initRientri, loadBlocks, loadDay, todayISO, runsOf, rimessaRun, isColl, blockOf, tabNameT, depotName, indagineVettura } from './rientri.js';
 
 const PROXY = (window.CONFIG && window.CONFIG.PROXY_URL) || '';
 const $ = (id) => document.getElementById(id);
@@ -167,9 +167,11 @@ function renderDetail() {
       <span>Guida in linea</span><b>${Math.floor(guida / 60)}:${String(guida % 60).padStart(2, '0')}</b>
       ${isToday() ? `<span>Vettura</span><b>${st.v ? esc(st.v.vehicleNo) + (st.v.spento ? ' (spenta)' : '') : '—'}</b><span>Ritardo</span><b>${fmtDelay(st.d) || '—'}</b>` : ''}
     </div>
+    ${isToday() && !st.v && now >= t.out ? '<div class="go-indaga" id="goIndaga">Cerco l\'ultima vettura vista su questa tabella…</div>' : ''}
     <div class="go-trips">${items}</div>
     ${st.v ? `<button class="go-btn" id="goFocus">Mostra la vettura sulla mappa</button>` : ''}`;
   const fb = $('goFocus'); if (fb) fb.onclick = focusSel;
+  if ($('goIndaga')) indagineVettura(t.trips).then((u) => { const x = $('goIndaga'); if (x && u) { x.innerHTML = u.txt; if (u.pos && map) { x.style.cursor = 'pointer'; x.onclick = () => map.flyTo({ center: u.pos, zoom: 15.5 }); } } });
   const c = $('goDetail').querySelector('.go-trip.cur'); if (c) c.scrollIntoView({ block: 'center' });
 }
 function renderAlerts() {

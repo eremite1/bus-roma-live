@@ -2,7 +2,7 @@
 // Il turno: scrivi linea, orario di montata e di smontata; cerco nelle tabelle di oggi quella che
 // fa una corsa a quell'ora e finisce a quell'ora, e dico quale vettura la sta facendo adesso.
 
-import { loadBlocks, blocksNow as blocksToday, vehiclesByBlock as vbToday, nameKey, tabName, openTabella, isColl, depotName, loadDay, todayISO } from './rientri.js';
+import { loadBlocks, blocksNow as blocksToday, vehiclesByBlock as vbToday, nameKey, tabName, openTabella, isColl, depotName, loadDay, todayISO, indagineVettura } from './rientri.js';
 
 // giorno scelto nella ricerca del turno (null = oggi): tabelle di quel giorno, niente vetture in diretta
 let dayBlocks = null;
@@ -15,6 +15,17 @@ let C = null;
 export function initPreferiti(ctx) { C = ctx; }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nowMinI = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const isToday = (q) => !q || !q.date || q.date === todayISO();
+// riempie i riquadri "vettura non visibile" con l'ultima vettura vista sulla tabella e dove si trova
+function indaga(el, getTrips) {
+  el.querySelectorAll('[data-indaga]').forEach(async (x) => {
+    const u = await indagineVettura(getTrips(x.dataset.indaga));
+    if (u) x.innerHTML = u.txt + (u.pos ? ` <button class="btn ghost small" data-vai="${u.pos.join(',')}">Mostra sulla mappa</button>` : '');
+    const bt = x.querySelector('[data-vai]');
+    if (bt) bt.onclick = () => C.showPoint(bt.dataset.vai.split(',').map(Number), 16);
+  });
+}
 const mins = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
 const h24 = (t) => String(t).replace(/^(\d+):/, (x, h) => String(+h % 24).padStart(2, '0') + ':');
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } return v; };
@@ -105,7 +116,7 @@ function renderPref() {
       const cur = trips.find(nowT), next = trips.find((t) => mins(t[1]) > nowM);
       const lines = [...new Set(trips.map((t) => t[3]).filter((l) => !isColl(l)))].join(' › ');
       body = `<div><b>${esc(tabName(b))}</b> · ${esc(lines)} · uscita ${esc(h24(trips[0][1]))}, rientro ${esc(h24(trips[trips.length - 1][2]))}</div>
-        <div class="tu-vline">${v ? vehLine(v) : (mins(trips[0][1]) > nowM ? `Vettura non ancora uscita (esce alle ${esc(h24(trips[0][1]))})` : 'Vettura non visibile ora (GPS spento o fuori servizio)')}</div>
+        <div class="tu-vline">${v ? vehLine(v) : (mins(trips[0][1]) > nowM ? `Vettura non ancora uscita (esce alle ${esc(h24(trips[0][1]))})` : `<span data-indaga="${esc(b)}">Vettura non visibile ora: cerco l'ultima che l'ha fatta…</span>`)}</div>
         ${cur ? `<div>Ora: ${esc(isColl(cur[3]) ? 'collegamento ' + cur[3] : 'corsa ' + h24(cur[1]))} ${esc(cur[4])} → ${esc(cur[5])} (arrivo ${esc(h24(cur[2]))})</div>` : next ? `<div>Prossima: ${esc(h24(next[1]))} da ${esc(next[4])}</div>` : '<div class="muted">Servizio di oggi finito.</div>'}
         <div class="actions">${v ? `<button class="btn" data-vid="${esc(v.id)}">Dov'è adesso</button>` : ''}<button class="btn ghost" data-tab="${esc(b)}">Apri tabella</button></div>`;
     }
@@ -116,6 +127,7 @@ function renderPref() {
     <div class="actions"><button class="btn" id="pfTurno">🕑 Trova il mio turno</button></div>
     <p class="muted">Salvati su questo telefono. Aggiornamento ogni 30 secondi.</p>`;
   document.getElementById('pfTurno').onclick = () => openTurno();
+  indaga(el, (b) => bl[b]);
   el.querySelectorAll('[data-del]').forEach((x) => x.onclick = () => { const l = list(); l.splice(+x.dataset.del, 1); ls('preferiti', l); renderPref(); });
   el.querySelectorAll('[data-vid]').forEach((x) => x.onclick = () => { const s = C.state.shown.get(x.dataset.vid); if (s) { C.showVehicle(s.v); C.showPoint([s.v.lng, s.v.lat], 16); } else C.toast('La vettura non è più visibile'); });
   el.querySelectorAll('[data-tab]').forEach((x) => x.onclick = () => openTabella(x.dataset.tab));
@@ -256,12 +268,13 @@ function renderTabella(el, q, m) {
       <div class="tu-head"><b>${esc(tabName(b))}</b><span>${esc([...new Set(trips.map((t) => t[3]).filter((l) => !isColl(l)))].join(' › '))}</span></div>
       <div>Uscita ${esc(h24(trips[0][1]))} · rientro ${esc(h24(trips[trips.length - 1][2]))}</div>
       ${at ? `<div>Alle ${esc(q.on)}: corsa ${esc(h24(at[1]))} ${esc(at[4])} → ${esc(at[5])}</div>` : ''}
-      <div class="tu-vline">${v ? `<b class="tu-veh">Vettura ${esc(v.vehicleNo)}</b> · ora sulla ${esc(v.line)}${v.headsign ? ' verso ' + esc(v.headsign) : ''}` : 'Vettura non visibile ora (non ancora uscita o GPS spento)'}</div>
+      <div class="tu-vline">${v ? `<b class="tu-veh">Vettura ${esc(v.vehicleNo)}</b> · ora sulla ${esc(v.line)}${v.headsign ? ' verso ' + esc(v.headsign) : ''}` : isToday(q) && mins(trips[0][1]) <= nowMinI() ? `<span data-indaga="${esc(b)}">Vettura non visibile ora: cerco l'ultima che l'ha fatta…</span>` : 'Vettura non visibile ora (non ancora uscita)'}</div>
       <div class="actions">${v ? `<button class="btn" data-tuveh="${esc(b)}">Dov'è adesso</button>` : ''}<button class="btn ghost" data-tutab="${esc(b)}">Apri tabella</button>${favBtn({ type: 'tabella', b, key: nameKey(trips), label: tabName(b) })}</div>
     </div>`;
   }).join('');
   el.querySelectorAll('[data-tuveh]').forEach((x) => x.onclick = () => { const v = vb.get(x.dataset.tuveh); if (v) { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); } });
   el.querySelectorAll('[data-tutab]').forEach((x) => x.onclick = () => openTabella(x.dataset.tutab, null, q.date));
+  if (isToday(q)) indaga(el, (b) => bl[b]);
 }
 
 async function renderTurno(q) {
@@ -297,7 +310,8 @@ async function renderTurno(q) {
       const vehLine = v
         ? `<b class="tu-veh">Vettura ${esc(v.vehicleNo)}</b> · ora sulla ${esc(v.line)}${v.headsign ? ' verso ' + esc(v.headsign) : ''}`
         : mins(outT) > now ? `Vettura non ancora nota: esce dal deposito alle ${esc(h24(outT))} (${esc(depotName(r.trips.find((t) => isColl(t[3]))?.[3]?.[0]) || 'deposito')})`
-          : 'Vettura non visibile ora (GPS spento o fuori servizio)';
+          : !isToday(q) ? 'Vettura: si vede solo il giorno stesso'
+          : `<span data-indaga="${esc(r.b)}">Vettura non visibile ora: cerco l'ultima che l'ha fatta…</span>`;
       return `<div class="tu-card${i === 0 ? ' best' : ''}">
         <div class="tu-head"><b>${esc(tabName(r.b))}</b><span>${esc([...new Set(r.trips.map((t) => t[3]).filter((l) => !isColl(l)))].join(' › '))}</span></div>
         ${q.on ? `<div>Montata ${esc(q.on)}: ${mont}</div>` : `<div>Inizio tabella: uscita ${esc(h24(r.trips[0][1]))}</div>`}
@@ -308,5 +322,6 @@ async function renderTurno(q) {
       </div>`;
     }).join('') + '<p class="muted">Calcolato sugli orari ATAC di oggi. La vettura compare appena la tabella è in servizio col GPS acceso.</p>';
   el.querySelectorAll('[data-tuveh]').forEach((b) => b.onclick = () => { const v = vb.get(b.dataset.tuveh); if (v) { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); } });
+  if (isToday(q)) indaga(el, (b) => (res.find((r) => r.b === b) || {}).trips);
   el.querySelectorAll('[data-tutab]').forEach((b) => b.onclick = () => openTabella(b.dataset.tutab, b.dataset.trip, q.date));
 }

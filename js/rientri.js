@@ -448,9 +448,9 @@ export async function openTabella(b, highlightTrip, date) {
     const val = window.prompt('Nome della tabella (es. 913/5). Lascia vuoto per togliere.', (names[nameKey(trips)] || names[plainKey(nameKey(trips))] || ''));
     if (val !== null) { setTabName(b, val.trim()); openTabella(b, highlightTrip); }
   };
-  if (!v) ultimaVettura(trips).then((u) => {
+  if (!v && !altroGiorno && mins(trips[0][1]) <= nowMinutes()) indagineVettura(trips).then((u) => {
     const el = document.getElementById('tbLastVeh');
-    if (el && u) el.innerHTML = `Ultima vettura: <b>${esc(u.no)}</b> <small>(${esc(u.quando)})</small>`;
+    if (el && u) el.innerHTML = u.txt;
   });
   const vb = document.getElementById('tbVeh');
   if (vb) vb.onclick = () => { C.showVehicle(v); C.showPoint([v.lng, v.lat], 15.5); };
@@ -592,6 +592,74 @@ export function ghostInfo(v) {
 
 // ---------- ultima vettura che faceva una tabella (archivio ultimi segnali, aggiornato ogni ~10 min) ----------
 let ultimiCache = { at: 0, data: null };
+// ---------- DOV'È FINITA LA VETTURA di una tabella che dovrebbe essere in giro ma non si vede ----------
+// Fonti: le corse viste oggi (archivio corse/<oggi>/viste.json: corsa -> vettura), gli ultimi segnali di tutte
+// le vetture (ultimi.json, 8 ore) e le vetture che trasmettono adesso.
+const visteCache = { at: 0, day: '', data: null };
+let fermateList = null;
+function fermataVicina(p) {
+  if (!fermateList && dstore.linestops) {
+    const m = new Map();
+    for (const ds of Object.values(dstore.linestops)) for (const d of ds) for (const x of d.s) m.set(x[2], [x[0], x[1], x[2]]);
+    fermateList = [...m.values()];
+  }
+  let best = null, bd = 1e9;
+  for (const f of fermateList || []) { const d = kmTra(p, f); if (d < bd) { bd = d; best = f; } }
+  return best && bd < 0.6 ? best[2] : null;
+}
+const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + (d.getHours() < 4 ? 1440 : 0); };
+const kmTra = (a, b) => Math.hypot((a[0] - b[0]) * 111.32 * Math.cos((a[1] * Math.PI) / 180), (a[1] - b[1]) * 110.57);
+const oraDi = (ts) => { const d = new Date(ts * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const faMin = (ts) => { const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60)); return m < 60 ? `${m} min fa` : `${Math.floor(m / 60)} h ${m % 60} min fa`; };
+export async function indagineVettura(trips, date) {
+  if (!trips || !trips.length) return null;
+  const oggi = todayISO();
+  const raw = 'https://raw.githubusercontent.com/eremite1/bus-roma-live/storico/';
+  const tick = Math.floor(Date.now() / 120000);
+  if (Date.now() - ultimiCache.at > 120_000) {
+    try { const r = await fetch(raw + 'ultimi.json?t=' + tick, { cache: 'no-store' }); if (r.ok) ultimiCache = { at: Date.now(), data: await r.json() }; } catch (e) { /* niente */ }
+  }
+  if (Date.now() - visteCache.at > 300_000 || visteCache.day !== oggi) {
+    try { const r = await fetch(raw + `corse/${oggi}/viste.json?t=` + tick, { cache: 'no-store' }); visteCache.data = r.ok ? await r.json() : {}; } catch (e) { visteCache.data = {}; }
+    visteCache.at = Date.now(); visteCache.day = oggi;
+  }
+  const ids = new Set(trips.map((t) => t[0]));
+  const ult = Object.values(ultimiCache.data || {});
+  // 1) vettura: dall'ultimo segnale su una corsa della tabella, altrimenti dalle corse viste oggi
+  let best = null;
+  for (const g of ult) if (g[5] && ids.has(g[5]) && (!best || g[4] > best[4])) best = g;
+  let no = best ? best[0] : null, corsaVista = best ? trips.find((t) => t[0] === best[5]) : null;
+  if (!no && visteCache.data) {
+    for (const t of trips) { const k = `${t[3]}@${t[1]}>${t[4]}`; if (visteCache.data[k]) { no = visteCache.data[k]; corsaVista = t; } }
+  }
+  const runs = runsOf(trips), D = runs[0] ? rimessaRun(trips, runs[0]).D : '';
+  const dep = rim && rim.depositi && rim.depositi[D];
+  if (!no) return { no: null, txt: 'Oggi nessuna vettura è stata vista su questa tabella: probabilmente <b>non è uscita</b>, oppure ha il GPS spento dall\'inizio.' };
+  const dove = (p) => {
+    if (dep && kmTra(p, dep) < 0.45) return '<b>in rimessa</b>';
+    const f = fermataVicina(p);
+    return `${f ? 'vicino a ' + escH(f) : 'fuori dalle fermate'}${dep ? ` (${kmTra(p, dep).toFixed(1).replace('.', ',')} km dalla rimessa)` : ''}`;
+  };
+  const inizio = corsaVista ? ` · vista sulla corsa ${escH(corsaVista[3])} delle ${escH(corsaVista[1])}` : '';
+  // 2) cosa fa adesso quella vettura
+  const live = [...(C && C.state && C.state.shown ? C.state.shown.values() : [])].map((x) => x.v).find((v) => v && String(v.vehicleNo) === String(no) && !v.spento);
+  const u = ult.find((g) => String(g[0]) === String(no));
+  let stato;
+  if (live) {
+    const p = [live.lng, live.lat];
+    const altra = live.tripId && !ids.has(live.tripId);
+    if (altra) stato = `adesso trasmette ed è <b>su un'altra corsa</b> (linea ${escH(live.line)}${live.headsign ? ' verso ' + escH(live.headsign) : ''}), ${dove(p)}: forse c'è stato un cambio vettura.`;
+    else if (!live.tripId) stato = `adesso è <b>accesa ma senza corsa</b>, ${dove(p)}${dep && kmTra(p, dep) >= 0.45 && live.speed > 2 ? ', in movimento' : ''}.`;
+    else stato = `adesso trasmette, ${dove(p)}.`;
+  } else if (u) {
+    const p = [u[2], u[1]];
+    const sp = dep && kmTra(p, dep) < 0.45;
+    stato = `<b>non trasmette da ${faMin(u[4])}</b> (ultimo segnale alle ${oraDi(u[4])}, ${u[6] ? 'linea ' + escH(u[6]) + ', ' : ''}${dove(p)})${sp ? ': probabilmente è rientrata.' : '.'}`;
+  } else stato = 'non la vedo tra gli ultimi segnali delle ultime 8 ore.';
+  return { no, txt: `Vettura <b>${escH(no)}</b>${inizio}: ${stato}`, pos: live ? [live.lng, live.lat] : u ? [u[2], u[1]] : null };
+}
+const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 async function ultimaVettura(trips) {
   if (Date.now() - ultimiCache.at > 120_000) {
     try {

@@ -70,3 +70,4 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); 
 .go-pause { padding: 4px 12px; font-size: 11px; color: var(--mut); background: repeating-linear-gradient(45deg, #1a2430, #1a2430 6px, #1e2a36 6px, #1e2a36 12px); }
 .go-btn { margin: 10px 12px; background: var(--acc); color: #111; border: 0; border-radius: 6px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
 .maplibregl-popup-content { color: #111; }
+.go-indaga { padding: 10px 12px; background: #2a2216; border-bottom: 1px solid var(--line); line-height: 1.45; }
