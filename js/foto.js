@@ -2,7 +2,7 @@
 // senza inviare la foto a nessuno), trova a quale tabella ATAC corrispondono e, confermato il numero,
 // lo salva per tutti. Ogni tabella confermata aiuta anche a indovinare i numeri delle altre.
 
-import { loadBlocks, loadDay, todayISO, tabName, nameKey, setTabName, openTabella, isColl, ipotesi } from './rientri.js';
+import { loadBlocks, loadDay, todayISO, tabName, nameKey, fullKey, setTabName, openTabella, isColl, ipotesi } from './rientri.js';
 
 let C = null;
 export function initFoto(ctx) { C = ctx; }
@@ -141,7 +141,7 @@ async function conferma(form, day) {
   if (PX()) {
     try {
       const r = await fetch(PX() + '/nomi', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: nameKey(trips), name, b, data: day.today ? todayISO() : '', tempi: tempi.filter((t) => t.m > 0 && t.m < 90) }) });
+        body: JSON.stringify({ key: fullKey(trips), name, b, data: day.today ? todayISO() : '', tempi: tempi.filter((t) => t.m > 0 && t.m < 90) }) });
       shared = r.ok;
     } catch (e) {}
   }

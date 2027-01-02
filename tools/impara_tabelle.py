@@ -32,7 +32,7 @@ def caratteristiche(blocks):
         runs = 1 + sum(1 for a, c in zip(S, S[1:]) if mins(c[1]) - mins(a[2]) >= 120)
         code = b.split("#")[-1]
         info[b] = {
-            "b": b, "L": L, "key": f"{S[0][3]}@{S[0][1]}>{S[0][4]}",
+            "b": b, "L": L, "key": f"{S[0][3]}@{S[0][1]}>{S[0][4]}", "fine": S[-1][2],
             # caratteristiche numeriche (per ordinare)
             "codice ATAC": int(code) if code.isdigit() else 0,
             "prima partenza": mins(S[0][1]),
@@ -76,7 +76,10 @@ def main():
         per_linea[x["L"]].append(x)
     conf = {}
     for x in info.values():
-        n = nomi.get(x["key"])
+        # nome confermato: con l'impronta (fine ultima corsa) se c'è, così feriale/sabato/festivo non si confondono
+        n = nomi.get(x["key"] + "#" + x["fine"])
+        if not n and not any(k.startswith(x["key"] + "#") for k in nomi):
+            n = nomi.get(x["key"])
         if n and "/" in n and n.split("/")[0].lower() == str(x["L"]).lower() and n.split("/")[1].isdigit():
             conf[x["b"]] = int(n.split("/")[1])
     regole = [(o, g) for o in ORDINI for g in GRUPPI]

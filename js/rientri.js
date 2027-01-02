@@ -178,11 +178,25 @@ export function nameKey(trips) {
   return `${r.firstLine}@${r.start}` + (f ? '>' + f[4] : '');
 }
 const plainKey = (k) => k.split('>')[0];
+// chiave completa: aggiunge la fine dell'ultima corsa. La stessa prima corsa può essere la tabella 10 nei feriali
+// e la 5 il sabato o nei giorni di riduzione: la fine del servizio le distingue.
+const impronta = (trips) => { const s = trips.filter((t) => !isColl(t[3])); return s.length ? s[s.length - 1][2] : ''; };
+export function fullKey(trips) { const k = nameKey(trips); return k ? k + '#' + impronta(trips) : ''; }
+function nomeDi(trips) {
+  if (!trips) return '';
+  const k = nameKey(trips);
+  if (!k) return '';
+  const f = names[k + '#' + impronta(trips)];
+  if (f) return f;
+  // nomi vecchi senza impronta: valgono solo se per quella prima corsa non ci sono nomi con l'impronta
+  if (Object.keys(names).some((x) => x.startsWith(k + '#'))) return '';
+  return names[k] || names[plainKey(k)] || '';
+}
 export function tabName(b) { return tabNameT(tripsOf(b), b); }
 // come tabName, ma con le corse date (serve per i giorni diversi da oggi: i codici si ripetono)
 export function tabNameT(trips, b) {
   const k = trips && nameKey(trips);
-  const n = k && (names[k] || names[plainKey(k)]);
+  const n = nomeDi(trips);
   if (n) return n;
   // numero dedotto dalla regola imparata (solo linee "sicure"): si mostra con ≈
   const L = trips && mainLine(trips), r = regole && regole.linee && regole.linee[L];
@@ -193,8 +207,8 @@ export function setTabName(b, value) {
   const trips = tripsOf(b);
   if (!trips) return;
   const own = store('tabelleNomi') || {};
-  const key = nameKey(trips);
-  if (value) { own[key] = value; names[key] = value; } else { delete own[key]; delete names[key]; }
+  const key = fullKey(trips);
+  if (value) { own[key] = value; names[key] = value; } else { delete own[key]; delete names[key]; delete names[nameKey(trips)]; }
   store('tabelleNomi', own);
 }
 
@@ -445,7 +459,7 @@ export async function openTabella(b, highlightTrip, date) {
   document.getElementById('tbFoto').onclick = () => C.openFoto && C.openFoto();
   document.getElementById('tbIpo').onclick = () => C.toast(ipotesi(b), 9000);
   document.getElementById('tbName').onclick = () => {
-    const val = window.prompt('Nome della tabella (es. 913/5). Lascia vuoto per togliere.', (names[nameKey(trips)] || names[plainKey(nameKey(trips))] || ''));
+    const val = window.prompt('Nome della tabella (es. 913/5). Lascia vuoto per togliere.', nomeDi(trips));
     if (val !== null) { setTabName(b, val.trim()); openTabella(b, highlightTrip); }
   };
   if (!v && !altroGiorno && mins(trips[0][1]) <= nowMinutes()) indagineVettura(trips).then((u) => {
@@ -499,7 +513,7 @@ document.addEventListener('click', (e) => {
   const btn = e.target.closest && e.target.closest('[data-tabname]');
   if (!btn) return;
   const b = btn.dataset.tabname;
-  const val = window.prompt('Nome della tabella (es. 913/5). Lascia vuoto per togliere.', (names[nameKey(blocks[b])] || names[plainKey(nameKey(blocks[b]))] || ''));
+  const val = window.prompt('Nome della tabella (es. 913/5). Lascia vuoto per togliere.', nomeDi(blocks[b]));
   if (val === null) return;
   setTabName(b, val.trim());
   btn.previousElementSibling.textContent = tabName(b);
@@ -526,7 +540,7 @@ export function ipotesi(b, all0) {
   // tabelle della stessa linea col numero già confermato = punti di riferimento
   const anchors = [];
   for (const k of same) {
-    const m = /^([^/]+)\/(\d+)$/.exec(names[nameKey(all[k])] || names[plainKey(nameKey(all[k]))] || '');
+    const m = /^([^/]+)\/(\d+)$/.exec(nomeDi(all[k]));
     if (m && m[1].toLowerCase() === L.toLowerCase() && +m[2] < 60) anchors.push([k, +m[2]]);
   }
   const conf = anchors.find(([k]) => k === b);
